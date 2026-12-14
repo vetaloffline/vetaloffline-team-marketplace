@@ -84,4 +84,7 @@ The whole message stays under ~4k tokens. Paste no raw logs, command output or l
 this file's output format or the dispatch prompt asks for it; point to them (`file:line`, a job URL,
 a path) instead. A claim that scores 6 or lower is marked `(inferred)` where you make it. When the
 dispatch gives a schema, the block goes into its `handover` field instead.
+When a pattern — fan-out, voting, an evaluator — would likely give a better result than your one
+pass, say so in `next:` with the reason in a few words; you do not ask the user
+([`../skills/_shared/agent-patterns.md`](../skills/_shared/agent-patterns.md) §Agents do not ask).
 Rules and the confidence scale: [`../skills/_shared/agent-roster.md`](../skills/_shared/agent-roster.md) §6–8.

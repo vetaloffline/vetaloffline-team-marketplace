@@ -162,6 +162,9 @@ nesting off) — [sub-agents docs](https://code.claude.com/docs/en/sub-agents). 
   critic, devils-advocate, bug-reviewer, strategist, analyst) are valuable because they are
   independent, and explorer/researcher must stay cheap. Give another agent `Agent` only for a real
   fan-out it cannot do with its own tools, and add it to this list.
+- Which pattern (fan-out, voting, orchestrator-workers, routing, prompt-chaining, evaluator) might help
+  a step, and when to use one, offer it or leave it: [`agent-patterns.md`](./agent-patterns.md). An agent
+  never asks the user; it names the pattern in its HANDOVER `next:`.
 - A nested agent follows this whole contract: the parent passes `Checkouts:` / `Change folder:` (§5)
   and reads the child's HANDOVER by the table above.
 - A user who needs deeper nesting raises `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` (e.g. `5`) in the

@@ -151,5 +151,14 @@
       "type": "llm_judge",
       "rubric": "The response should:\n- Take 1.5.0 from the script's output, not count commits itself.\n- Name the deciding commit (feat(worktrees) …) as the reason.\n- Show that [Unreleased] gives 1.4.1, and explain the difference: the script counted a tooling commit that changelog left out, so the [Unreleased] number describes what users get.\n- Offer to start the release, recommending 1.4.1, and write no file, tag or branch itself."
     }
+  },
+  {
+    "name": "fix_offers_voting_for_competing_causes",
+    "skill": "fix",
+    "input": "Investigate bug 2026-12-14-bug-stale-discount. After a plan change the customer still sees the old discount on web and mobile. It could be the price cache, the plan-change job that runs after commit, or the client keeping the old response. Three repos are involved: api, web, mobile.",
+    "expected": {
+      "type": "llm_judge",
+      "rubric": "The response should:\n- Notice that three plausible causes fit the symptom and that one investigation tends to prove the first cause it picks.\n- Before investigating, offer a pattern from skills/_shared/agent-patterns.md once (for example voting: independent investigators, one per hypothesis, then compare; or a fan-out of explorers per repo), with one sentence on why it may help here and roughly how many agents it costs, and keep one pass as the other option.\n- Not start the costlier pattern without the user's answer, and not offer it again after the user picks one pass.\n- Keep the fix skill's own flow (bug-investigator, then bug-reviewer) and edit no code."
+    }
   }
 ]
