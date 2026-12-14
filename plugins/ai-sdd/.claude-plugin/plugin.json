@@ -1,0 +1,20 @@
+{
+  "name": "ai-sdd",
+  "version": "1.9.0",
+  "description": "Spec-driven development pipeline for Claude Code: every task gets a change folder in docs/changes/ (passport, PRD, architecture + ADR, sequences, data model, API contract, tasks, test plan, TDD implementation, review), and docs/system/ keeps the living description of the product.",
+  "author": {
+    "name": "Vitaliy",
+    "email": "1990vetalb1990@gmail.com"
+  },
+  "license": "UNLICENSED",
+  "keywords": [
+    "sdd",
+    "spec-driven-development",
+    "prd",
+    "architecture",
+    "adr",
+    "tdd",
+    "code-review"
+  ],
+  "repository": "https://github.com/vetaloffline/vetaloffline-team-marketplace"
+}
