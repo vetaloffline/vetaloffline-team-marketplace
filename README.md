@@ -39,7 +39,7 @@ claude plugin marketplace add vetaloffline/vetaloffline-team-marketplace --scope
 
 | Плагін | Версія | Що робить | Деталі |
 |---|---|---|---|
-| `ai-sdd` | 1.9.0 | Spec-driven конвеєр: кожна задача — папка зміни в `docs/changes/` (PRD, архітектура й ADR, модель даних, API-контракт, задачі, TDD, рев'ю, реліз), `docs/system/` — живий опис продукту; агенти повертають HANDOVER з рівнем впевненості; користувацька інструкція з живого застосунку — скріни з пронумерованими кліками й відео під телефон | [plugins/ai-sdd/README.md](plugins/ai-sdd/README.md) |
+| `ai-sdd` | 1.10.0 | Spec-driven конвеєр: кожна задача — папка зміни в `docs/changes/` (PRD, архітектура й ADR, модель даних, API-контракт, задачі, TDD, рев'ю, реліз), `docs/system/` — живий опис продукту; агенти повертають HANDOVER з рівнем впевненості; користувацька інструкція з живого застосунку — скріни з пронумерованими кліками й відео під телефон | [plugins/ai-sdd/README.md](plugins/ai-sdd/README.md) |
 | `my-toolkit` | 1.1.0 | PreToolUse-хуки: `guard-main.py` — на `main`/`master` тільки читання, `pull`, `fetch`, зміни через гілку й PR; `guard-rm.py` — видалення в тимчасових папках без питань, деінде з дозволу людини, знести проєкт, вкладене репо, `~` чи `/` не можна. Skill `/my-toolkit:guard-test` проганяє тести хуків | [plugins/my-toolkit/README.md](plugins/my-toolkit/README.md) |
 
 ## Супровідники

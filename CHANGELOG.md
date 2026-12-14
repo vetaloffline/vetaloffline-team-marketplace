@@ -5,6 +5,21 @@ Breaking change → нова major-версія і секція `### Breaking` �
 
 ## ai-sdd
 
+### [1.10.0] — 2026-12-14
+
+#### Added
+
+- `skills/_shared/agent-patterns.md`: нагадування про патерни агентів (fan-out, voting, orchestrator-workers,
+  routing, prompt-chaining, evaluator) — коли кожен допомагає в пошуку й у зміні коду, скільки коштує, і
+  що з ним робити: нічого, використати й сказати одним рядком, або спитати користувача одним питанням.
+- Перевірка ознак у конкретному кроці перед запуском агентів: `fix` крок 1 (≥2 причини, ланцюг через
+  ≥2 проєкти, кілька розбіжностей → voting або fan-out), `architecture-design` крок 6 (рішення, яке важко
+  скасувати → `devils-advocate` Mode B), `implement-tasks` крок 7 (міграція, авторизація, гроші, блокування →
+  task-scoped `reviewer` до gate), `map-architecture` крок 3 (великий проєкт → explorer на ділянку),
+  `implement-tasks` escalation крок 2 (voting двома implementer'ами в окремих worktree).
+- Кожен агент пише в HANDOVER `next:`, коли патерн дав би кращий результат; користувача не питає.
+- `eval/fixtures.json`: сценарій `fix_offers_voting_for_competing_causes`.
+
 ### [1.9.0] — 2026-12-14
 
 #### Added

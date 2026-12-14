@@ -64,6 +64,8 @@ phrasing → [`../_shared/ask-style.md`](../_shared/ask-style.md).
 
 Restate the symptom in one paragraph: who saw what, where, when, how often, since when. Ask only for what the ticket and `change.md` don't say (one batched `AskUserQuestion`): the exact steps, the environment, expected vs actual, a sample id / request / log line.
 
+**Pattern check — before step 2, every run.** Check three signs: (a) two or more plausible causes fit the symptom (from the ticket, `history.md`, an open backlog item, your own reading); (b) the request's chain crosses two or more projects; (c) there are several separate discrepancies to explain (e.g. three different totals). No sign → say nothing and go on. Any sign → add **one question to the same batch** (alone, if the batch is otherwise empty), per [`../_shared/ask-style.md`](../_shared/ask-style.md): «How should the investigation run?», naming the signs that fired and the hypotheses. Options: **Voting — one investigator per hypothesis** (in parallel, each also hunts evidence against its own hypothesis; less risk of proving the first idea that comes up; costs one opus investigation per hypothesis); **Fan-out — explorers first** (one cheap `ai-sdd:explorer` per project maps what it does with the data, then one investigator gets their reports; cheaper, mainly saves the investigator's context); **One investigator** (the normal flow). A «one investigator» answer stands for the whole run. Why and when → [`../_shared/agent-patterns.md`](../_shared/agent-patterns.md).
+
 ### 2. Investigate — dispatch `bug-investigator`
 
 Dispatch the agent (`subagent_type: "ai-sdd:bug-investigator"`; fallback: a `general-purpose` agent
@@ -75,6 +77,8 @@ prompt carries everything:
 - the absolute checkout of every project — its worktree when `change.md` has `worktrees:`, else the repo from `projects:` in `.claude/ai-sdd.local.md` (default `.`) — plus the directories rule of [`../_shared/agent-roster.md`](../_shared/agent-roster.md) §Directories;
 - the commands it may run locally: the stack start / test commands from `ai-sdd.local.md` (the e2e suites' `cmd_up`, `cmd_test_*`) or what the user named; the URL of a local UI; where test credentials live (seed / example config), never real ones;
 - what it must not touch (shared environments, data, any repo state).
+
+**When the user chose a pattern in step 1.** *Voting:* dispatch one investigator per hypothesis in one message; each prompt adds `Hypothesis: <h> — prove or refute it, and report the evidence against it too`. Only one of them may run commands that use the local stack or the test database (name it in its prompt); the others read code, git history and logs. Steps 3–4 then apply to each of them, and step 4's reviewer gets every report. *Fan-out:* first dispatch one `ai-sdd:explorer` per project of the chain in one message («what does this project do with <the data in the symptom>; cite `file:line`»), read their HANDOVERs, then dispatch one investigator with their reports added to its prompt.
 
 Read the agent's HANDOVER before you use its result ([`../_shared/agent-roster.md`](../_shared/agent-roster.md) §Reading a handover): `confidence` 6 or lower, an `UNKNOWN` or an `(inferred)` claim is settled first — never written into an artifact as a fact. The bug-investigator may fan its call-site search out to `ai-sdd:explorer` agents (§Nesting); their results reach you only through its report.
 
