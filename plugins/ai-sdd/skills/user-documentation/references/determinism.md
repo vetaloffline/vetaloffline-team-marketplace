@@ -49,7 +49,8 @@
 
 ## 3. The action journal
 
-`<target>/.docgen/journals/<slug>.jsonl` — one JSON object per line, `seq` from 1:
+`<target>/.docgen/journals/<slug>.jsonl` — `<slug>` is the guide's path `<feature>/<case>/<variant>`
+([`layout.md`](layout.md)), so the journal sits in subfolders. One JSON object per line, `seq` from 1:
 
 ```json
 {"seq":3,"action":"screenshot","file":"03-new-session-form.png","step":2,"marked":true,"note":"The form, the Title field framed"}
@@ -92,14 +93,18 @@
 
 ## 4. Invariants (what `validate-docs.py` enforces mechanically)
 
-1. H1 == basename; no frontmatter; `---` between top-level sections.
-2. Step/State numbering gapless from 1 (the heading word in the doc's language, style-guide.md).
-3. Every embed resolves to an existing file; no orphan PNGs under `screenshots/`.
-4. Screenshot names match `^\d{2}-[a-z0-9-]+\.png$`; embed order follows the numbers.
-5. PNG width ≤ 780 (IHDR check, no image library needed).
-6. 1–10 embeds per doc; one embed syntax per target, matching the manifest mode.
-7. No `> [!` callouts; every link to another doc resolves; the index links every flow doc.
-8. Every `.webm` embed resolves; with `--video` at least one doc embeds one.
+1. The tree of [`layout.md`](layout.md): three levels of kebab-case folders, a `README.md` in the
+   target, every feature and every case, each page linking every child; a variant folder holds only
+   `guide.md`, `screenshots/*.png`, `video.webm`; the manifest lists every guide with the paths derived
+   from its slug; no flat-layout leftovers (`Flow - *.md`, `screenshots/`, `screencasts/` at the root).
+2. H1 == the manifest's `title`; no frontmatter; `---` between top-level sections.
+3. Step/State numbering gapless from 1 (the heading word in the doc's language, style-guide.md).
+4. Every embed resolves to a file of the guide's own folder; no orphan PNG, no unembedded video.
+5. Screenshot names match `^\d{2}-[a-z0-9-]+\.png$`; embed order follows the numbers.
+6. PNG width ≤ 780 (IHDR check, no image library needed).
+7. 1–10 embeds per doc; one embed syntax per target, matching the manifest mode.
+8. No `> [!` callouts; every link to another doc resolves.
+9. Every `.webm` embed resolves; with `--video` at least one doc embeds one.
 
 ## 5. playwright-cli gotchas specific to this skill
 

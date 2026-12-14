@@ -43,5 +43,5 @@ Rules:
 - **Link the guide.** When `.claude/ai-sdd.local.md` `user_guide.url` is set and a released item has
   a user guide (a flow in `<user_guide.dir>/.docgen/flows-manifest.json` whose `feature` the item's
   change touches), end that item with «How: <title>» linked to `<user_guide.url>/<out_file>` (the
-  file name URL-encoded). No `url` → no link: the guide lives in a private repo the reader cannot
+  guide's path `<feature>/<case>/<variant>/guide.md`, ASCII, no encoding needed). No `url` → no link: the guide lives in a private repo the reader cannot
   open.

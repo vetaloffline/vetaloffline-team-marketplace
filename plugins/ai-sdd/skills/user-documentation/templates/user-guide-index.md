@@ -1,7 +1,9 @@
-<!-- TEMPLATE for the thin v1 index. Built by the PARENT from each flow doc's H1 + lead
-     paragraph — no browser run, no own screenshots in v1. Delete all comments on fill.
-     Written in the guide's language. Sections follow the product's features (the manifest's
-     `feature`); an update adds and removes lines, it does not rewrite what is there. -->
+<!-- TEMPLATE for <target>/README.md — the index (references/layout.md §The README pages).
+     Built by the PARENT from the feature pages — no browser run, no screenshots. Delete all comments
+     on fill. Written in the guide's language. One section per feature folder, each linking that
+     feature's README.md (every feature linked — the validator checks it). Link syntax per the
+     manifest's embed_syntax (layout.md §Embeds and links). An update adds and removes sections, it
+     does not rewrite what is there. -->
 
 # <Product> - User Guide
 
@@ -10,24 +12,14 @@
 
 ---
 
-## 1. <Product Area>
+## 1. <feature_title>
 
-<One short paragraph synthesized from the leads of the flow docs in this area: what the user
-can do here. No screenshots in the v1 index.>
+<One short paragraph from the feature page: what the user can do here.>
+
+[<feature_title>](<feature>/README.md)
 
 ---
 
-## 2. <Product Area>
+## 2. <feature_title>
 
 <...>
-
----
-
-## Key User Flows
-
-<!-- EVERY generated flow doc must appear here, linked, with a one-line description.
-     An unlinked flow doc is a validator error.
-     vault:  - [[Flow - Create Mentorship Session]] — create a new mentorship session
-     repo:   - [Flow - Create Mentorship Session](<Flow - Create Mentorship Session.md>) — create a new mentorship session -->
-
-- <link:Flow - Name> — <one-line description from the doc's lead>

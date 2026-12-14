@@ -50,7 +50,7 @@ always-current description of how the product works.
 | Skill | `release` | Turns `[Unreleased]` into a Semantic Versioning release: number, release notes, version files, release PR; after the merge the tag, the release page and the announcement |
 | Skill | `roadmap` | Keeps the Now / Next / Later plan per product |
 | Skill | `scaffold` | Creates a new project from a template |
-| Skill | `user-documentation` | Writes and updates the end-user guide from the live app: a guide per user story, every click framed and numbered on the screenshot, a video per flow; an update replaces only the steps, screenshots and video that changed |
+| Skill | `user-documentation` | Writes and updates the end-user guide from the live app, filed as `<feature>/<case>/<variant>/` (guide, screenshots, video) with an index page at every level: every click framed and numbered on the screenshot, a video per guide; a new condition on a task is a new variant, an update replaces only the steps, screenshots and video that changed |
 | Agent | `analyst` | Pressure-tests a feature's candidate approaches from several perspectives, in `write-prd` |
 | Agent | `bug-investigator` | Reproduces a bug, proves the cause, checks every call site |
 | Agent | `bug-reviewer` | Checks a bug investigation |

@@ -6,9 +6,11 @@
 
 ## File & document frame
 
-- Filename: `Flow - <Title Case Name>.md` (spaces kept, `&` allowed). The index is
-  `<Product> - User Guide.md`.
-- **H1 equals the file basename** (without `.md`), first line of the file.
+- Where it lives: `<feature>/<case>/<variant>/guide.md`, next to its own `screenshots/` and
+  `video.webm`; the index and the feature and case pages are `README.md` files
+  ([`layout.md`](layout.md) — the one source for folders, names and paths).
+- **H1 equals the manifest's `title`** (`# Створення чека вручну`), first line of the file — no
+  `Flow - ` prefix.
 - **No frontmatter.** These are user-facing docs, not vault records.
 - Language: **the language of the app's UI** (the manifest's `language`) — the doc quotes the UI
   verbatim, so mixing an English text with Ukrainian buttons reads badly. Second person ("you" /
@@ -28,8 +30,8 @@
   | tail sections | Prerequisites, Troubleshooting, Permissions Summary, Status Reference, Error Handling, Related Flows, Notes | Що потрібно, Якщо щось не так, Права доступу, Статуси, Помилки, Пов'язані інструкції, Примітки |
   | callout | `> **Note:**` | `> **Примітка:**` |
 
-  File names stay `Flow - <Title>.md` and `<Product> - User Guide.md` in every language (the
-  validator and the index find the docs by them); the title itself is in the doc's language.
+  File and folder names are fixed and ASCII in every language (`guide.md`, `README.md`,
+  kebab-case folders — layout.md §Names); the titles are in the doc's language.
 - `---` horizontal rule between **every** pair of top-level (`##`) sections.
 
 ## Body — type A (`doc_type: task-flow`)
@@ -77,7 +79,7 @@ When a user is a mentor, you will see:
 
 ## Screenshots
 
-- Location: `screenshots/<slug>/NN-<state-name>.png`, relative to the target directory.
+- Location: `screenshots/NN-<state-name>.png` inside the guide's own folder (`<feature>/<case>/<variant>/`).
 - Name pattern `^\d{2}-[a-z0-9-]+\.png$`; `NN` zero-padded, monotonically increasing in the
   order the doc embeds them. The part after `NN-` is the screenshot's identity across runs — an
   update matches screenshots by it (update.md), so the same state keeps the same name.
@@ -91,13 +93,14 @@ When a user is a mentor, you will see:
 
 ## Embed syntax (target-dependent)
 
-| Target | Embed | Doc link |
+| Target | Embed | Link to another guide |
 |--------|-------|----------|
-| Obsidian vault | `![[screenshots/<slug>/01-x.png]]` | `[[Flow - Other Flow]]` |
-| Repo `docs/` | `![](screenshots/<slug>/01-x.png)` | `[Flow - Other Flow](<Flow - Other Flow.md>)` |
+| Repo `docs/` | `![](screenshots/01-x.png)` — relative to the guide | `[Створення категорії](../../../categories/create-category/basic/guide.md)` |
+| Obsidian vault | `![[<vault-path>/<slug>/screenshots/01-x.png]]` — from the vault root | `[[<vault-path>/categories/create-category/basic/guide\|Створення категорії]]` |
 
-One document uses ONE syntax throughout; the mode comes from the flows manifest
-(`embed_syntax`), never from per-case judgment.
+The full table (pages, video, the vault path) is [`layout.md`](layout.md) §Embeds and links. One
+document uses ONE syntax throughout; the mode comes from the flows manifest (`embed_syntax`), never
+from per-case judgment. A guide embeds only files of its own folder.
 
 ## What a guide shows — and what it does not
 
@@ -119,7 +122,7 @@ One document uses ONE syntax throughout; the mode comes from the flows manifest
 ## Video
 
 - `## Screencast` (uk `## Відео`) directly after the lead, before Step 1: one embed of
-  `screencasts/<slug>.webm` and one line saying it shows the whole flow, with the same numbered
+  the guide's own `video.webm` and one line saying it shows the whole flow, with the same numbered
   frames as the screenshots. Added by the parent after the replay succeeded — never by hand.
 - **What plays:** the journal's happy path from its start page, at the guide's viewport (440×956 on
   a phone). Error checks (`aside`) and cleanup are never recorded. The last screen is held ~1.5 s.
@@ -162,13 +165,14 @@ Order after the last step; each still separated by `---`:
 Every cell must come from an observed state or journal line. If nothing was observed for a
 section — omit the section.
 
-## The index (`<Product> - User Guide.md`)
+## The index and the pages (`README.md` at three levels)
 
-Thin v1 contract:
-
-- H1 = basename; optional `> Platform: <url>` / `> Last updated: YYYY-MM-DD` blockquote lines.
-- Numbered `## N. <Area>` sections, one short paragraph each — built from the H1 + lead of
-  every flow doc, grouped by product area. No own screenshots in v1.
-- Final section `## Key User Flows`: every generated flow doc **linked** with a one-line
-  description (`[[Flow - Create Mentorship Session]] — create a new mentorship session`).
-  An unlinked flow doc is a validator error.
+- `<target>/README.md` — H1 `<Product> - User Guide`; optional `> Platform: <url>` /
+  `> Last updated: YYYY-MM-DD` lines; numbered `## N. <feature_title>` sections, one short
+  paragraph each and the link to the feature page. No screenshots.
+- `<feature>/README.md` — H1 `feature_title`; a short paragraph; one line per case: link + what the
+  user achieves.
+- `<feature>/<case>/README.md` — H1 `case_title`; the task in a sentence; one line per variant:
+  link + when to use it, `basic` first.
+- A page that does not link one of its child folders is a validator error. Templates:
+  `templates/user-guide-index.md`, `templates/feature-page.md`, `templates/case-page.md`.
