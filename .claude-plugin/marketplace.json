@@ -1,6 +1,6 @@
 {
   "name": "vetaloffline-team",
-  "description": "Плагіни Claude Code від vetaloffline: запобіжники для git-процесу",
+  "description": "Плагіни Claude Code від vetaloffline: запобіжники для git-процесу і spec-driven конвеєр розробки",
   "owner": {
     "name": "Vitaliy",
     "email": "1990vetalb1990@gmail.com"
@@ -17,6 +17,23 @@
         "guard",
         "hooks",
         "rm"
+      ],
+      "strict": true
+    },
+    {
+      "name": "ai-sdd",
+      "source": "./plugins/ai-sdd",
+      "description": "Spec-driven конвеєр розробки: кожна задача — папка зміни в docs/changes/ (паспорт, PRD, архітектура й ADR, послідовності, модель даних, API-контракт, задачі, тест-план, TDD, рев'ю), docs/system/ — живий опис продукту; користувацька інструкція з живого застосунку зі скрінами й відео",
+      "version": "1.9.0",
+      "category": "development",
+      "tags": [
+        "sdd",
+        "spec-driven-development",
+        "prd",
+        "architecture",
+        "tdd",
+        "code-review",
+        "user-guide"
       ],
       "strict": true
     }

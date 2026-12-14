@@ -1,0 +1,63 @@
+# Inputs + preconditions (step 1)
+
+## Hard gate
+
+Resolve the change per [`../../_shared/docs-layout.md`](../../_shared/docs-layout.md) §How a skill resolves its `<id>` (`<change>` = `docs/changes/<id>/` — or the same path in the change's **docs worktree** when it has one: look there first (`git -C <docs repo> worktree list`; [`worktrees.md`](../../_shared/worktrees.md) §Finding the change); not `in-progress` → «take it first: `/ai-sdd:take-task <id>`»). The plan is `<change>/tasks/tasks.json` — `break-tasks` writes it; `map-architecture` greenfield writes the foundation change's scaffold plan there too.
+
+Print the resolved path. The file must parse as JSON. Missing or malformed → refuse: «run `/ai-sdd:break-tasks <id>` first (it emits tasks.json)». Do not try to reconstruct tasks from the markdown — `tasks.json` is the contract; every later mention of `tasks/tasks.json` means this path.
+
+## Validate the contract
+
+The loaded `tasks.json` must satisfy the shape from the `break-tasks` skill:
+
+- top-level `{ change, tasks: [...] }`, `change` = the resolved id.
+- each task: `id` (unique), `title`, `project` (a project of `change.md` `touches:` — for a foundation scaffold set, any project that resolves to a repo), `layer` (`migration|domain|infra|app|ports|ui|tests|wiring|docs`; `scaffold` only in a foundation set, below), `deps` (array of existing ids), `acs` (array of PRD AC ids), `dod` (one testable sentence), `files_hint` (array of paths/dirs, relative to the project's repo); a `layer: migration` task also has `staged` (the staged migration files under `<change>/migrations/[<project>/]` it promotes).
+- `deps` forms a DAG (no cycles) — verified in step 4. A cycle is a hard error: report the cycle and stop (it is a `break-tasks` bug, not an `implement-tasks` one).
+- A task whose `project` is not in `touches:` or has no repo in `projects:` (and is not the single default project) → stop and ask; never guess a repo. **Exception — the foundation change** (`touches: []`, `layer: scaffold` tasks): the project only has to resolve to a repo (a `projects:` key or the single default project); see [`../../_shared/docs-layout.md`](../../_shared/docs-layout.md) §The foundation change.
+
+## Scaffold task sets (from `map-architecture` greenfield)
+
+A `tasks.json` whose tasks have `layer: scaffold` comes from `map-architecture`'s greenfield foundation (not from `break-tasks`), in the foundation change; run it as `/ai-sdd:implement-tasks <id>`. That change may have no `PRD.md`, `sad.md`, `test-plan.md` or `tasks/tracker.md` — don't refuse over them; report task status in the summary. These tasks have **no feature `acs`** — they create the project skeleton (structure, baseline module, test harness, migration tooling, CI, conventions doc). Handle them specially:
+
+- **The skeleton smoke test is the red→green anchor**, not a feature AC: RED = «the project does not build / boot / the tooling doesn't run»; GREEN = «build + boot + the empty test suite + the migration tool all succeed». Write that smoke test as part of the scaffold (task S2 in the foundation contract) and drive the skeleton to make it pass — no per-folder TDD theatre.
+- Read `docs/system/services/<project>/architecture.md` (`mode: greenfield-bootstrap`) for the exact stack + conventions to scaffold to.
+- After the scaffold is green: `review-feature <id>` in skeleton mode, `sync <id>` (closes the change) and `ship-feature <id>`. Then the repo is real, and the normal per-change flow (`start-change → … → implement-tasks`) builds into it with real feature TDD.
+
+## Context the agents read directly
+
+The engine does **not** paste these into prompts — each agent (or the sequential runner) reads them itself, so there's no paraphrase drift:
+
+- `<change>/PRD.md` — §5 acceptance criteria (bug: the fix decision + AC before→after) — the source of truth for what each test asserts.
+- `<change>/test-plan.md` — the AC→test map, if `plan-tests` ran (or `PRD.md` `## Test plan` for XS/S). Its e2e / e2e-through-UI rows and `## E2E scenarios` are **not** written here — `/ai-sdd:e2e` writes them after review; a task never schedules them. Every other row names its **Project**: a task takes the rows whose AC is in its `acs` and whose Project is the task's `project` (a plan written before the column existed → every row of the task's `acs`). `E1…` tasks appended by `e2e` (a product bug a scenario found) run like any task: test-first at unit or integration level.
+- `<change>/data-model.md` + the **staged** migration files under `<change>/migrations/[<project>/]` — the schema the code targets (a `layer: migration` task promotes them into the live migrations tree; see «Staged migrations → promote» below).
+- The API contract — where `api-forge` put it for the task's project (`<change>/contracts/api-sync-report.md` names the file; per the project's API mode it is the project's own spec file, generated from annotations, or `<change>/contracts/openapi.yaml`). Handlers must match it.
+- `<change>/sad.md` + the Accepted ADRs it lists in §9 (in `docs/system/…/adr/`) — the architecture and the locked decisions.
+- For the task's project: `docs/system/services/<project>/architecture.md` (from `map-architecture`) — the existing conventions the new code must match (module wiring, error handling, IDs, tests, migrations; **for a `ui` surface, §Frontend / UI foundation — the design system / components / tokens / styling to reuse**) + the closest precedent to copy (including the **closest UI precedent** for a new screen); and, for an existing feature in `touches:`, its `README.md` (entry points) + `architecture.md` (flows). Saves the agents re-discovering the patterns.
+
+## Staged migrations → promote before running
+
+`generate-data-model` stages each migration as `<change>/migrations/[<project>/]<NN>_<verb>_<entity>.up.sql` + `.down.sql` (change-local ordinal or timestamp prefix) — or, when `.claude/rules/migrations.md` sets another tool / format, as files in that format (e.g. one file per migration carrying both directions) — **not** in the live migrations tree, so a design-stage schema can't be applied to a real DB before the feature is built. The `layer: migration` task(s) own **promotion** — this is the wiring `generate-data-model` set up:
+
+1. **Promote in ordinal order.** For each staged `<NN>_*` migration the task lists in `staged` (skip `_drift/` — drift proposals are reviewed by hand, not promoted) — a pair, or a single file in the project's format (ascending) — copy it into that project repo's live migrations directory under the repo's detected convention or the naming `.claude/rules/migrations.md` sets — sequential → the **next free number** (`000023_*`); timestamped → a fresh timestamp re-stamped **at promote-time** — preserving the intra-change order. The number/timestamp is assigned **now, at promote-time**, so two changes building around the same time never collide and the live sequence stays correct. The body (SQL, or the migration source in the project's format) is copied **verbatim** — never rewritten during promotion; only the filename prefix changes (plus, if the format derives an identifier from the filename, the matching identifier — nothing else). After promotion the live file is canonical; the staged copy is the frozen design record (git keeps it; don't hand-edit it).
+2. **Then apply + verify.** Run the migration with the repo's tool against the (ephemeral, testcontainers) DB; the task's DoD «migration applies and reverts cleanly» is checked on the promoted file. The change's integration tests run against the promoted schema.
+3. **Commit** the promoted live file(s) with the migration task in the project repo (the staged files under `<change>/migrations/` were already committed by `generate-data-model` in the docs repo — in a multi-repo workspace they stay there while the promoted copy is committed in the code repo).
+
+A `layer: migration` task with **no** staged file for its project under `<change>/migrations/` is a `break-tasks`/`generate-data-model` mismatch — surface it, do not invent SQL.
+
+## `ui`-layer tasks
+
+A `layer: ui` task (present only when `sad.md` frontmatter `target_surfaces` declares a UI surface — `web-frontend` / `mobile-app` / `desktop-app`) runs through the **same TDD cycle** as any other task; it just follows the **repo's frontend test convention** — component / e2e-through-UI runners detected from `package.json` scripts (Playwright / Storybook / a visual-diff tool / etc.) — **not** a backend assumption. No engine change: command-detection already picks up frontend scripts in its cascade.
+
+**Reuse the UI foundation (don't reinvent).** A `ui` task **composes the existing design system** from `docs/system/design-system.md` and the project's `architecture.md` §Frontend — reuse the existing components / shared primitives, pull design tokens (colors / spacing / typography) from the repo's token source, and build in the repo's **one** styling approach. Find the **closest existing screen/component** (the §Frontend UI precedent) and extend/compose it; write a **new** component only when no existing primitive fits (and the change's `design-spec.md` lists it), in the repo's styling approach — never a second one. This is the frontend echo of "match the repo + copy the closest precedent" → [`../../_shared/surfaces.md`](../../_shared/surfaces.md).
+
+## Repos and branches (owning repo per task)
+
+A task's **owning repo** is its project's repo: `projects.<task.project>.repo` from `.claude/ai-sdd.local.md` (missing key → the single project at `.`). The docs repo is the git repo holding `docs_root`. In a single repo both are the same repo and everything below collapses to one checkout.
+
+0. **Checkout.** Every step below works in the change's checkout of a repo — `worktrees.<repo>` from `change.md` when set, else the repo itself ([`../../_shared/worktrees.md`](../../_shared/worktrees.md)). Below, `<repo>` in a `git -C` or a working directory means that checkout.
+1. **Branch.** `change.md` `branches:` names the branch for every repo (`take-task` created them). With `worktrees:` the worktree is already on it — never switch; a worktree recorded but missing → stop and ask (re-create it with `take-task`). Without worktrees: before the first commit in a repo, `git -C <repo>` must be on that branch — switch if it exists locally, otherwise stop and ask (never create a differently named branch). A repo not listed in `branches:` (a project added to `touches:` later) → create the same-named branch there from its fresh default branch and add it to `change.md` — with `worktrees: true` as a new worktree, set up and recorded in `worktrees:` (worktrees.md §Creating worktrees). `branch_strategy: current` → work on the current branch and record it.
+2. **Dirty state.** Checked per repo. Do not touch unrelated dirty changes — work only the files each task's `files_hint` names.
+3. **Commands per repo.** Unit / integration / lint / vet are resolved per owning repo ([`command-detection.md`](./command-detection.md); `projects.<name>.cmd_*` in [`settings.md`](./settings.md) overrides) and run with the change's checkout of that repo (or the agent's own per-agent worktree, item 5) as the working directory. The agents get that absolute directory, the absolute `<change>` path and those commands in their brief ([`../../_shared/agent-roster.md`](../../_shared/agent-roster.md) §Directories).
+4. **Commit per repo.** `git -C <repo> add` / `commit` with the `SDLC-Change: <change id>` / `SDLC-Task: <task id>` / `SDLC-AC: <AC id>` trailers ([`tdd-loop.md`](./tdd-loop.md) §COMMIT). A task never spans repos — `break-tasks` splits such work into tasks with a `deps` edge.
+5. **Per-agent worktrees.** `isolation: worktree` gives each parallel agent its own worktree of the owning repo, **started from the tip of the change's branch** in the change's checkout, never from the default branch: `git -C <checkout> worktree add -b <branch>--<agent> <abs repo>/.claude/worktrees/<name>--<agent> HEAD`, set up like any worktree; the lead merges it back and removes it — [`../../_shared/worktrees.md`](../../_shared/worktrees.md) §Per-agent worktrees. Not in the docs repo. A repo whose branch does not ignore `.claude/worktrees/` → say so once (worktrees.md §Names).
+6. **Docs stay in the docs repo.** `tasks/tracker.md` and `tasks.json` edits (status, an escalation split) are written in the docs repo's checkout (`<change>`) and never staged into a code-repo commit; with `auto_commit` ≠ `off` the engine commits them there (same `SDLC-Change` / `SDLC-Task` trailers) after the task's (or phase's) code commits. Nothing in `docs/system/` is edited here — that is `sync`'s job.

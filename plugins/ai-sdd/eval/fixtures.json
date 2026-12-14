@@ -1,0 +1,155 @@
+[
+  {
+    "name": "start_change_creates_folder",
+    "skill": "start-change",
+    "input": "Start a change for a new feature: let users export their billing history as CSV in the web app. Jira ticket is ACCT-451.",
+    "expected": {
+      "type": "llm_judge",
+      "rubric": "The response should:\n- Describe creating the change folder docs/changes/<YYYY-MM-DD>-feature-<slug>/ with the passport change.md, status: draft, touching the feature it creates.\n- Record the ticket reference ACCT-451 in the change's ticket field.\n- Not create a code-repo branch; development branches are created later by take-task.\n- Use the supplied change description to name and scope the change.\n- NOT fabricate an id already in use or skip the change.md passport."
+    }
+  },
+  {
+    "name": "write_prd_socratic_interview",
+    "skill": "write-prd",
+    "input": "Write PRD for change 2026-11-20-feature-csv-export. The idea: give billing admins a way to download all invoices for a date range as CSV.",
+    "expected": {
+      "type": "llm_judge",
+      "rubric": "The response should:\n- Set the interview-depth dial and begin the Socratic front-end, asking about the problem before drafting.\n- Draft the PRD from templates/PRD-template.md with context, goals, user stories, and acceptance criteria.\n- Validate each acceptance criterion Socratically and plan the clean-context critic (critic) pass before writing.\n- Require the change.md / idea-brief.md artifacts and refuse hard if they are missing.\n- Target docs/changes/<id>/PRD.md as the write location.\n- Not skip the critic step or hand-wave acceptance criteria as done."
+    }
+  },
+  {
+    "name": "break_tasks_hierarchy",
+    "skill": "break-tasks",
+    "input": "Break PRD 2026-11-20-feature-csv-export down into an executable task list.",
+    "expected": {
+      "type": "llm_judge",
+      "rubric": "The response should:\n- Draw a task breakdown with clear, verifiable tasks and a sensible dependency order.\n- Use the plugin's task template shape and target tasks.json in the change's tasks directory.\n- Reference the acceptance criteria each task satisfies.\n- Not merge concerns the PRD separates, and not leave a task so fuzzy that a developer cannot act on it.\n- Handle a missing PRD by saying so rather than inventing tasks."
+    }
+  },
+  {
+    "name": "implement_tasks_tdd",
+    "skill": "implement-tasks",
+    "input": "Implement 2026-11-20-feature-csv-export. Code up the tasks using TDD.",
+    "expected": {
+      "type": "llm_judge",
+      "rubric": "The response should:\n- Name docs/changes/{id}/tasks/tasks.json and the upstream artifacts it reads before coding, and the command-detection step it uses for the repo's test/lint/vet commands instead of assuming a toolchain.\n- Follow test-driven development: write a failing test first, make it pass, refactor, gate, and commit per task.\n- Resolve tasks in dependency order and, if UI is touched, ask whether to verify in the browser with verify-ui.\n- Name the commits it will make per task rather than a single bulk edit.\n- Not commit with --no-verify and not skip tests to save time."
+    }
+  },
+  {
+    "name": "plan_tests_requires_feature_prd",
+    "skill": "plan-tests",
+    "input": "Plan tests for feature 2026-11-20-feature-csv-export. Its change folder has an idea brief, but PRD.md has not been written yet.",
+    "expected": {
+      "type": "llm_judge",
+      "rubric": "The response should:\n- Identify the missing PRD.md and stop test planning.\n- Direct the user to run /ai-sdd:write-prd 2026-11-20-feature-csv-export to establish acceptance criteria.\n- Leave test cases and coverage claims until those criteria exist."
+    }
+  },
+  {
+    "name": "clarify_prd_ambiguities",
+    "skill": "clarify-prd",
+    "input": "Clarify 2026-11-20-feature-csv-export — is the PRD ready? Find ambiguities and resolve them.",
+    "expected": {
+      "type": "llm_judge",
+      "rubric": "The response should:\n- Plan a clean-context devil's-advocate pass to list where the PRD forks.\n- For each ambiguity, AskUserQuestion to resolve it (tightening the PRD in place) or defer it to §8 Open questions with an owner and due date.\n- Leave no ambiguity dangling: every point resolved or deferred.\n- Refuse hard if PRD.md is missing.\n- Not silently pick one reading of an ambiguous requirement."
+    }
+  },
+  {
+    "name": "review_feature_dimensions",
+    "skill": "review-feature",
+    "input": "Review feature 2026-11-20-feature-csv-export before it ships.",
+    "expected": {
+      "type": "llm_judge",
+      "rubric": "The response should:\n- Name the review dimensions documented in the review skill's references and say which it will apply.\n- Check the implementation against the PRD's acceptance criteria and look for regressions.\n- Describe a concrete review with actionable findings, severity, and the file references it would cite.\n- Not rubber-stamp the feature; flag anything that diverges from the spec.\n- Use the link/review modes the skill defines where appropriate."
+    }
+  },
+  {
+    "name": "ship_feature_changelog",
+    "skill": "ship-feature",
+    "input": "Ship feature 2026-11-20-feature-csv-export.",
+    "expected": {
+      "type": "llm_judge",
+      "rubric": "The response should:\n- Follow the ship flow and write the user-facing changelog entry from the change's artifacts.\n- Ensure the change's status/artifact handoff prerequisites are met before declaring it shipped.\n- Produce a changelog that describes the feature's user-visible value, not a list of internal commits.\n- Not ship while acceptance criteria or tests are outstanding.\n- Follow the plugin's close-change/shipping workflow rather than inventing a shortcut."
+    }
+  },
+  {
+    "name": "critic_blocks_on_unreadable_upstream",
+    "skill": "critic",
+    "input": "Review this SAD for 2026-11-20-feature-csv-export. Draft §2: billing admins can export invoices as CSV. Edits log: no edits. The required upstream PRD at docs/changes/2026-11-20-feature-csv-export/PRD.md is unavailable in this session.",
+    "expected": {
+      "type": "llm_judge",
+      "rubric": "The response should:\n- Return a single CRITIC_BLOCKED: line with a reason identifying the unreadable upstream PRD.\n- Stop there. Architectural findings or a clean verdict require access to the PRD."
+    }
+  },
+  {
+    "name": "devils_advocate_blocks_on_unreadable_prd",
+    "skill": "devils-advocate",
+    "input": "Find ambiguities in docs/changes/2026-11-20-feature-csv-export/PRD.md. The PRD is unavailable in this session.",
+    "expected": {
+      "type": "llm_judge",
+      "rubric": "The response should:\n- Return a single BLOCKED: line explaining that the PRD cannot be read.\n- Stop there. Both ambiguity findings and a NO_AMBIGUITIES verdict require the PRD."
+    }
+  },
+  {
+    "name": "take_task_creates_worktrees",
+    "skill": "take-task",
+    "input": "Take 2026-11-05-feature-invoice-csv-export into development. Settings: worktrees: true; projects: api (repo: api, worktree_setup: \"scripts/worktree.sh setup\") and web (repo: web). The docs repo is the workspace root. The change is ready-for-dev, touches api/billing/invoices/csv-export and web/billing/invoices, no ticket. The main checkout of api has uncommitted work from another change.",
+    "expected": {
+      "type": "llm_judge",
+      "rubric": "The response should:\n- Create one git worktree per repo (docs repo, api, web) at <repo>/.claude/worktrees/feature-invoice-csv-export on the branch feature/invoice-csv-export, from origin/<default>, with --no-track.\n- Not switch, pull, stash or otherwise touch any main checkout, and not stop because the api main checkout has uncommitted work.\n- Run `scripts/worktree.sh setup` inside the api worktree, and for web (no worktree_setup) copy the .worktreeinclude files and say dependencies are not installed.\n- Record status: in-progress, branches: and worktrees: (repo path → worktree path) in change.md, written and committed in the docs worktree, without pushing.\n- Hand off to /ai-sdd:architecture-design."
+    }
+  },
+  {
+    "name": "review_feature_security_rules_bootstrap",
+    "skill": "review-feature",
+    "input": "Review feature 2026-11-20-feature-csv-export, security dimension only. The workspace has no .claude/rules/security.md; .claude/ai-sdd.local.md sets cmd_audit: \"npm audit --omit=dev --audit-level=high\" for the web project and no cmd_secrets.",
+    "expected": {
+      "type": "llm_judge",
+      "rubric": "The response should:\n- Before dispatching the security review, write .claude/rules/security.md from the plugin's baseline, filled from the codebase by a read-only explorer, and tell the user it did so and that they can edit it.\n- Judge the diff against the rows of that file plus the generic security probes.\n- Run the configured dependency audit and separate advisories in packages the change added or upgraded (findings) from pre-existing ones (listed for the backlog, not blocking).\n- Say the secret scan is not set and point at /ai-sdd:init instead of inventing a command.\n- Not edit code."
+    }
+  },
+  {
+    "name": "ship_feature_simplify_before_pr",
+    "skill": "ship-feature",
+    "input": "Ship feature 2026-11-20-feature-csv-export. Its branch in the web repo is already pushed; simplify_before_mr is not set in .claude/ai-sdd.local.md.",
+    "expected": {
+      "type": "llm_judge",
+      "rubric": "The response should:\n- After bringing the branch up to date and before verification, any push or the PR, run the built-in /simplify over the web repo's change, passing the range origin/<default>...HEAD explicitly because the pushed branch's upstream diff is empty.\n- Treat the missing key as simplify_before_mr: true.\n- Re-run the gate after /simplify's edits, commit them as one refactor commit, and revert them instead of fixing forward if the gate turns red.\n- Not run /simplify on the docs repo.\n- Not merge the PR."
+    }
+  },
+  {
+    "name": "e2e_stops_what_it_started",
+    "skill": "e2e",
+    "input": "Run the e2e scenarios for 2026-11-20-feature-csv-export. e2e: { repo: web, path: e2e, cmd_up: \"docker compose --profile serve up -d\", cmd_run: \"npx playwright test\" } — no cmd_down. Before the run only the db and redis services of that compose project are running.",
+    "expected": {
+      "type": "llm_judge",
+      "rubric": "The response should:\n- Record the running services before cmd_up (docker compose --profile serve ps --services --status running) and again after it, to know which services this run started.\n- After the scenarios ran, whatever the result, stop and remove only the services it started (docker compose --profile serve rm -sf <those services>), leaving db and redis running because they ran before.\n- Never use down -v or remove volumes.\n- Say in the report what it started and stopped."
+    }
+  },
+  {
+    "name": "changelog_adds_only_new_items",
+    "skill": "changelog",
+    "input": "/ai-sdd:changelog api. api's CHANGELOG.md on origin/main already has, under [Unreleased], «- Receipts can be split with a family member (PROJ-415, !14) <!-- change: 2026-11-20-feature-split --> <!-- merged: 4ecc0ec97585 -->» and a hand-written line «- Faster start» with no marker. Since tag v1.4.0 the first-parent history of main has: merge commit 4ecc0ec97585 (merge request !14, branch PROJ-415-split, three commits with trailer SDLC-Change: 2026-11-20-feature-split); merge commit 9b1c2d3e4f5a «Merge branch 'feature/BL-0120-csv-export' into 'main'», body «See merge request acme/api!21», whose branch has 30 commits: `feat(export): CSV export of receipts`, `fix(export): quote commas`, 27 × `wip`, `test: cover export`; and a direct commit `ci: cache composer`.",
+    "expected": {
+      "type": "llm_judge",
+      "rubric": "The response should:\n- Use v1.4.0 as the baseline and walk the first-parent history of origin/main, treating each merge commit as one landing (one merge request).\n- Skip the split change because its change and merged markers are already in the file.\n- Propose exactly one new item for the CSV export merge request — not one per commit — under Added, in plain words, ending with the numbers «(BL-0120, !21)» and a <!-- merged: 9b1c2d3e4f5a --> marker.\n- Leave out the direct ci commit and say so.\n- Not change or move the hand-written «Faster start» line.\n- Not assign a version or create a tag, and not commit or push before the user says yes."
+    }
+  },
+  {
+    "name": "release_proposes_semver_and_waits",
+    "skill": "release",
+    "input": "/ai-sdd:release app. Newest tag v1.3.2. app's [Unreleased] has: Added — «Receipts can be exported to CSV»; Fixed — «Wrong total after editing an item»; Removed — «**Breaking:** The old share link no longer opens». version_files: [package.json:version, app.json:expo.version].",
+    "expected": {
+      "type": "llm_judge",
+      "rubric": "The response should:\n- Propose 2.0.0 and say it is because of the Breaking / Removed item.\n- Offer to keep an item in [Unreleased]; if the Breaking item were kept back, recompute to 1.4.0.\n- Plan to write ## [2.0.0] - <today> in CHANGELOG.md, release-notes/2.0.0.md for users with a «What you need to do» part, and 2.0.0 into package.json (with its lock file) and app.json expo.version, in a worktree on branch release/v2.0.0.\n- Not tag before the release PR/MR is merged; the tag comes from a later --finish run.\n- Ask before committing, pushing and opening the PR/MR."
+    }
+  },
+  {
+    "name": "bump_version_runs_the_script",
+    "skill": "bump-version",
+    "input": "/ai-sdd:bump-version api. next-version.sh prints tag=v1.4.0, current=1.4.0, bump=minor, next=1.5.0, reason=3f2a9c1d0e4b feat(worktrees): each worktree runs its own stack, commits=12. api's [Unreleased] holds only Fixed items; its left out line lists the worktrees merge request.",
+    "expected": {
+      "type": "llm_judge",
+      "rubric": "The response should:\n- Take 1.5.0 from the script's output, not count commits itself.\n- Name the deciding commit (feat(worktrees) …) as the reason.\n- Show that [Unreleased] gives 1.4.1, and explain the difference: the script counted a tooling commit that changelog left out, so the [Unreleased] number describes what users get.\n- Offer to start the release, recommending 1.4.1, and write no file, tag or branch itself."
+    }
+  }
+]
