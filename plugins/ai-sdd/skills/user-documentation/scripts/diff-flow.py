@@ -4,7 +4,7 @@
 Usage:
     diff-flow.py <old-journal> <new-journal> <old-shots-dir> <new-shots-dir> [--apply] [--json]
 
-<old-*> is what the doc shows now (`.docgen/journals/<slug>.jsonl`, `screenshots/<slug>/`);
+<old-*> is what the doc shows now (`.docgen/journals/<slug>.jsonl`, `<slug>/screenshots/`; `<slug>` = `<feature>/<case>/<variant>`);
 <new-*> is the walk just made into the staging area (`.docgen/next/<slug>/journal.jsonl`,
 `.docgen/next/<slug>/screenshots/`). See references/update.md.
 

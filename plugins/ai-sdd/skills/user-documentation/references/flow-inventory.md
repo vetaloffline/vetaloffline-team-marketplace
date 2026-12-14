@@ -15,8 +15,10 @@ from **user stories**, not from routes:
 2. **One flow per story the reader does in the UI.** A story of a role that never opens the UI (a
    scheduler, another service, an API client) gets no flow. Two stories that are one sequence of
    clicks may share a flow — say which stories it covers.
-3. **Existing guide.** A flow in the manifest with the same `feature` + `story` is that story's guide
-   → `mode: update`, same slug and file. A story with no flow → `mode: new`. In a change, a manifest
+3. **Existing guide.** Which guide a story or a request is — an existing one (`mode: update`, same
+   slug) or a new case or variant (`mode: new`) — is decided by [`layout.md`](layout.md) §Which guide
+   a request is: case first among the existing ones, then the variant. A story with no guide → a new
+   case with the variant `basic`. In a change, a manifest
    flow whose story the PRD removes → proposed for removal (update.md §Removed flows).
 4. **Start URL and scope** from the live app: open it signed in, find where the story starts
    (navigation, `snapshot`), and write the scope as «start → … → outcome; not: …».
@@ -47,8 +49,9 @@ danger zone) even though it is one route.
 
 - A flow ≈ 5–15 journal actions and 1–10 screenshots. Bigger → split; a flow with 1 action
   and 1 screenshot → probably a step of a neighbour flow.
-- Name flows by the goal: `create-session` → `Flow - Create Mentorship Session`; the title is in the
-  guide's language (`Flow - Створення категорії`), the slug is always ASCII kebab-case.
+- Name flows by the goal: the case `create-session`, variant `basic`, title «Create a mentorship
+  session»; the title is in the guide's language (`Створення категорії`), every folder name ASCII
+  kebab-case (layout.md §Names).
 - Every product usually has: one `auth` flow, one dashboard/landing overview, one flow per
   primary CRUD object, plus reference docs for role/status matrices.
 
@@ -68,8 +71,9 @@ the moment the needed states must be created through the UI.
 
 ## Confirmation gate (AskUserQuestion; default — the list as proposed)
 
-Present the merged list as a table — slug, proposed title, `doc_type`, `mutates`, start URL,
-one-line scope — and ask the user to confirm/trim. Multi-select which flows to run when the
+Present the merged list as a table — slug (`<feature>/<case>/<variant>`), new or update, proposed
+title, `doc_type`, `mutates`, start URL, one-line scope — and ask the user to confirm/trim. A request
+that could be a variant of an existing case or a case of its own shows both; default: the variant. Multi-select which flows to run when the
 list is long. Explain in the question what `mutates` implies (those run sequentially, they
 will create `Docgen:`-prefixed records in the app's data).
 

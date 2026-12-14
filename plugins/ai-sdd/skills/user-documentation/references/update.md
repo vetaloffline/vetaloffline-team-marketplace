@@ -11,17 +11,21 @@ Everything the next update needs lives in the target, committed with the docs:
 
 | Path | What |
 |---|---|
-| `.docgen/flows-manifest.json` | every flow: slug, feature, story, start URL, auth role, out file |
+| `.docgen/flows-manifest.json` | every guide: slug (= its path), stories, start URL, auth role, paths |
 | `.docgen/journals/<slug>.jsonl` | the walk the doc was written from — the baseline of the next diff |
-| `screenshots/<slug>/NN-<state>.png` | the screenshots the doc embeds |
-| `screencasts/<slug>.webm` | the video, when the flow has one |
+| `<slug>/screenshots/NN-<state>.png` | the screenshots the doc embeds |
+| `<slug>/video.webm` | the video, when the guide has one |
+
+`<slug>` is the guide's folder `<feature>/<case>/<variant>` ([`layout.md`](layout.md)).
 
 ## Which flows to walk again
 
 - `--change <id>`: the flows whose `feature` is in the change's `touches:`; plus a new flow for each
   user story of the change's PRD §4 that no flow covers yet; a flow whose story the PRD removes is
   proposed for deletion (one question, or the default below).
-- `--feature <id>` / a named flow: that flow only.
+- `--feature <id>`: the guides whose `stories` name that feature.
+- A request in words: the guide it resolves to (layout.md §Which guide a request is) — an existing
+  slug is updated; a new variant or case is a new guide and touches no other one.
 - A full run with an existing manifest: every flow in it.
 
 Flows not walked are not touched at all — not their doc, screenshots, journal or video.
@@ -37,7 +41,7 @@ Flows not walked are not touched at all — not their doc, screenshots, journal 
    ```bash
    python3 "${CLAUDE_PLUGIN_ROOT}/skills/user-documentation/scripts/diff-flow.py" \
      <target>/.docgen/journals/<slug>.jsonl <target>/.docgen/next/<slug>/journal.jsonl \
-     <target>/screenshots/<slug> <target>/.docgen/next/<slug>/screenshots --json
+     <target>/<slug>/screenshots <target>/.docgen/next/<slug>/screenshots --json
    ```
    - actions are aligned as a sequence, so an inserted step does not mark every later step changed;
      each is `same` / `changed` / `added` / `removed`;
@@ -59,16 +63,17 @@ Flows not walked are not touched at all — not their doc, screenshots, journal 
      otherwise only the embed's file name changes;
    - every embed points at the file name the plan's `new` column gives;
    - the lead paragraph and tail sections change only when a rewritten step makes them wrong.
-6. **Video** — `re-record` → replay the new journal into `screencasts/<slug>.webm` (SKILL.md step 8);
+6. **Video** — `re-record` → replay the new journal into `<slug>/video.webm` (SKILL.md step 8);
    the earlier video is replaced only when the replay exits 0. `keep` → leave it.
 7. **Report the flow** in one line: «<title>: step 3 changed, step 5 added, 2 screenshots replaced,
    1 removed, video re-recorded» — this line goes into the run's report and the MR description.
 
 ## Removed flows
 
-A flow whose story is gone (the PRD removes it, or the feature is deleted) is removed whole: its
-doc, `screenshots/<slug>/`, `screencasts/<slug>.webm`, its journal, its manifest entry and its line
-in the index. Asked once when someone can answer; without one, the flow is kept and listed in the
+A guide whose story is gone (the PRD removes it, or the feature is deleted) is removed whole: its
+folder `<slug>/` (guide, screenshots, video), its journal, its manifest entry and its line on the
+case page; a case left with no variant loses its folder and its line on the feature page, a feature
+left with no case its folder and its section in the index. Asked once when someone can answer; without one, the flow is kept and listed in the
 report as «story removed — delete the guide?».
 
 ## Why this way

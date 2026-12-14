@@ -1,11 +1,13 @@
-<!-- TEMPLATE for one flow document. The doc-flow agent fills it and DELETES every HTML
-     comment — the shipped doc contains no comments, no frontmatter, no unfilled <...>.
+<!-- TEMPLATE for one guide: <feature>/<case>/<variant>/guide.md (references/layout.md). The
+     doc-flow agent fills it and DELETES every HTML comment — the shipped doc contains no comments,
+     no frontmatter, no unfilled <...>.
      Written in the manifest's `language`: headings, fixed words and tail section names per the
      style guide's table (uk: «Крок N», «Відео», «Якщо щось не так», …). English is shown here.
-     Embed syntax below is shown as <embed:path> — replace with ![[path]] (vault) or
-     ![](path) (repo docs) per the manifest's embed_syntax. -->
+     Embed syntax below is shown as <embed:path>, the path relative to this guide's folder —
+     write ![](path) (repo docs) or ![[<vault-path>/<slug>/path]] (vault) per the manifest's
+     embed_syntax (layout.md §Embeds and links). -->
 
-# Flow - <Title Case Name>
+# <title>
 
 This guide explains how to <goal> in <Product>. <!-- + role restriction when observed:
 "Only users with the **Mentor** role can create sessions." -->
@@ -16,7 +18,7 @@ This guide explains how to <goal> in <Product>. <!-- + role restriction when obs
 
 ## Screencast
 
-<embed:screencasts/<slug>.webm>
+<embed:video.webm>
 _The whole flow; the numbered frames match the steps below._
 
 ---
@@ -30,7 +32,7 @@ _The whole flow; the numbered frames match the steps below._
 sees change. UI elements as **"Create session"**, toasts as _"Session created"_, URLs as
 `/mentorship`.>
 
-<embed:screenshots/<slug>/01-<state-name>.png>
+<embed:screenshots/01-<state-name>.png>
 _<Optional caption, e.g. "The **"Create session"** button is framed — number 1.">_
 <!-- The marked shot (frame + badge 1 on the control this step operates). A result shot, when the
      step produces one, follows the sentence describing the result. -->
@@ -56,7 +58,7 @@ When <condition>, you will see:
 - A **"<Badge/Button text>"** <element> next to <anchor>
 - <What the action does>
 
-<embed:screenshots/<slug>/02-<state-name>.png>
+<embed:screenshots/02-<state-name>.png>
 
 -->
 
@@ -103,8 +105,9 @@ When <condition>, you will see:
 
 ## Related Flows
 
-- <link:Flow - Other Flow> — <one line on when to go there>
-<!-- vault: [[Flow - Other Flow]] · repo: [Flow - Other Flow](<Flow - Other Flow.md>) -->
+- <link:Other guide's title> — <one line on when to go there>
+<!-- repo: [Створення категорії](../../../categories/create-category/basic/guide.md) — relative to
+     this guide; vault: [[<vault-path>/categories/create-category/basic/guide|Створення категорії]] -->
 
 ---
 

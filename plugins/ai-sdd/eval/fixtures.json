@@ -160,5 +160,14 @@
       "type": "llm_judge",
       "rubric": "The response should:\n- Notice that three plausible causes fit the symptom and that one investigation tends to prove the first cause it picks.\n- Before investigating, offer a pattern from skills/_shared/agent-patterns.md once (for example voting: independent investigators, one per hypothesis, then compare; or a fan-out of explorers per repo), with one sentence on why it may help here and roughly how many agents it costs, and keep one pass as the other option.\n- Not start the costlier pattern without the user's answer, and not offer it again after the user picks one pass.\n- Keep the fix skill's own flow (bug-investigator, then bug-reviewer) and edit no code."
     }
+  },
+  {
+    "name": "user_documentation_new_variant_not_overwrite",
+    "skill": "user-documentation",
+    "input": "The user guide already has the guide receipt-recognition/create-receipt-manually/basic (manifest layout tree). Document: створи чек вручну і вкажи дату.",
+    "expected": {
+      "type": "llm_judge",
+      "rubric": "The response should:\n- Place the request as a new variant of the existing case create-receipt-manually (e.g. receipt-recognition/create-receipt-manually/set-date), not as an update of basic and not as a new top-level guide.\n- Write it to <case>/<variant>/guide.md with its own screenshots/ and video.webm, paths derived from the slug as in references/layout.md.\n- Leave the basic variant's guide, screenshots, video and journal untouched.\n- Add the new variant's line to the case page README.md."
+    }
   }
 ]

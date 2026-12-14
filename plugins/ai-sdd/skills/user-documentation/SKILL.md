@@ -13,7 +13,8 @@ description: >-
   the User Guide index. Triggers on "generate user documentation", "user guide for {feature}",
   "document the flow {X}", "update the user guide for {id}", "/ai-sdd:user-documentation",
   "згенеруй користувацьку документацію", "інструкція для користувача", "задокументуй флоу",
-  "онови інструкцію". Output: <docs_root>/user-guide/ (or a named folder / Obsidian vault).
+  "онови інструкцію". Output: <docs_root>/user-guide/ (or a named folder / Obsidian vault), one folder
+  per feature → case → variant, each guide with its own screenshots and video.
 triggers:
   - /ai-sdd:user-documentation
   - "generate user documentation"
@@ -32,13 +33,17 @@ owner: vitalii.motylevskyi@webpros.com
 
 Writes **user** (not developer) documentation from a running web application: a guide per user
 story — what to do, where to click (framed and numbered on the screenshot), what happens — plus a
-video of the flow and a User Guide index. A guide that already exists is **updated**: only the steps,
-screenshots and video that changed are replaced ([`./references/update.md`](./references/update.md)).
+video of the flow, filed as `<feature>/<case>/<variant>/` with an index page at every level
+([`./references/layout.md`](./references/layout.md)). A guide that already exists is **updated**: only
+the steps, screenshots and video that changed are replaced ([`./references/update.md`](./references/update.md)).
+A request for the same task with another condition («створи чек, вкажи дату») is a new **variant** of
+that task: its own guide, which never overwrites the other variants.
 
 | Source of truth for | File |
 |---|---|
 | style, language, step shape; what a guide shows; how the video and screenshots look | [`./references/style-guide.md`](./references/style-guide.md) |
 | reproducibility, journal, CLI gotchas | [`./references/determinism.md`](./references/determinism.md) |
+| folders, file names, paths, the manifest entry, which guide a request is | [`./references/layout.md`](./references/layout.md) |
 | which flows exist | [`./references/flow-inventory.md`](./references/flow-inventory.md) |
 | updating an existing guide | [`./references/update.md`](./references/update.md) |
 
@@ -132,9 +137,12 @@ test account from the project's own files.
 ## Protocol
 
 1. **Target and syntax.** Resolve the target (Inputs). Walk up from it: `.obsidian/` found → vault →
-   `embed_syntax: wikilink`; otherwise `markdown`. `--embed` overrides. Paths with spaces are always
-   quoted. Read `<target>/.docgen/flows-manifest.json` when it exists — its flows are the guide as it
-   stands, and every flow you walk again is an **update** (step 6).
+   `embed_syntax: wikilink` (paths from the vault root, layout.md §Embeds and links); otherwise
+   `markdown`. `--embed` overrides. Read `<target>/.docgen/flows-manifest.json` when it exists — its
+   flows are the guide as it stands, and every flow you walk again is an **update** (step 6).
+   **Flat layout found** (`Flow - *.md` or `screencasts/` in the target, a manifest without
+   `"layout": "tree"`) → migrate it first, as its own commit (layout.md §Migration, script
+   `scripts/migrate-tree.py`); default without an answer: migrate with the proposed paths.
 2. **Base URL, product, language, viewport.** Viewport: `user_guide.device` / `user_guide.viewport`,
    else the manifest's, else **a phone — iPhone 16 Pro Max at 440×956** (people use the app on a
    phone; the guide shows what they see). `device: desktop` → no device, 1280×800. An existing guide
@@ -154,14 +162,16 @@ test account from the project's own files.
 4. **Flow inventory** → [`./references/flow-inventory.md`](./references/flow-inventory.md). With a
    change or feature scope: one flow per user story the reader performs in the UI (a story of a role
    that never sees the UI — a cron, another service — gets none); without: the app-wide inventory.
-   Each flow carries `feature` and `story` (`US-NN`) when it has them, `doc_type` and `mutates`.
-   Confirm the list (default: as proposed). **After that the list is frozen.**
+   Each flow is placed in the tree by [`./references/layout.md`](./references/layout.md) §Which guide
+   a request is — case first among the existing ones, then the variant — and carries its `stories`,
+   `doc_type` and `mutates`. Confirm the list (default: as proposed). **After that the list is frozen.**
 5. **Manifest** `<target>/.docgen/flows-manifest.json` — existing entries are kept and updated, new
-   ones appended:
+   ones appended. Top level:
 
    ```json
    {
      "product_name": "Example Shop",
+     "layout": "tree",
      "base_url": "http://localhost:5173",
      "target_dir": "/abs/path/to/docs/user-guide",
      "embed_syntax": "markdown",
@@ -169,32 +179,16 @@ test account from the project's own files.
      "viewport": { "device": "iPhone 16 Pro Max", "size": "440x956" },
      "video": true,
      "data_prefix": "Docgen:",
-     "flows": [
-       {
-         "slug": "create-category",
-         "title": "Створення категорії",
-         "feature": "app/categories/manage",
-         "story": "US-02",
-         "doc_type": "task-flow",
-         "mutates": true,
-         "start_url": "/categories",
-         "auth_state": ".docgen/auth-user.json",
-         "scope": "list → new-category form → saved, shown in the list; no edit/delete",
-         "out_file": "Flow - Створення категорії.md",
-         "screenshots_dir": "screenshots/create-category",
-         "journal": ".docgen/journals/create-category.jsonl",
-         "mode": "new",
-         "session": "df-1",
-         "status": "pending"
-       }
-     ]
+     "flows": [ … ]
    }
    ```
 
-   `mode` is `new` (no doc yet) or `update` (the doc and its journal exist). `slug` and `out_file` of
-   an existing flow never change — they are its identity for the next update. Every path in the
-   manifest is relative to the target (it is committed and read on other machines); the prompts to
-   the agents get them absolutized.
+   Each entry exactly as [`./references/layout.md`](./references/layout.md) §The manifest entry —
+   `slug` = `<feature>/<case>/<variant>`, and `out_file`, `screenshots_dir`, `video_file`, `journal`
+   derived from it, never written another way. `mode` is `new` (no doc yet) or `update` (the doc and
+   its journal exist). The `slug` of an existing guide never changes — it is its identity for the next
+   update. Every path in the manifest is relative to the target (it is committed and read on other
+   machines); the prompts to the agents get them absolutized.
 6. **Fan out `ai-sdd:doc-flow`** (fallback: general-purpose with the same prompt). **Batch by
    `mutates`, not by count**: read-only flows in parallel, batches of ≤3; mutating ones strictly one
    after another, after the read-only ones (two mutators in one database spoil each other's
@@ -211,24 +205,28 @@ test account from the project's own files.
    - `errors: false` unless the user asked for error cases («with errors», «what if…», «включно з
      помилками»): by default a guide is the happy path only — no validation, duplicates or limits in
      the text, the screenshots or the video;
-   - absolute paths: the style guide, determinism, update.md (when `mode: update`), the template
+   - absolute paths: the style guide, layout.md, determinism, update.md (when `mode: update`), the template
      `${CLAUDE_PLUGIN_ROOT}/skills/user-documentation/templates/flow-doc.md`, the scripts folder
      `${CLAUDE_PLUGIN_ROOT}/skills/user-documentation/scripts/`, the auth state;
-   - the titles of all flows of the guide — Related Flows link only to those;
+   - the title and `out_file` of every guide in the manifest — Related Flows link only to those, by
+     the relative path from this guide's folder (layout.md §Embeds and links);
    - cwd hygiene: run playwright-cli from a temporary folder of its own (its `.playwright-cli/`
      artifacts land in the cwd and must not litter the target);
    - the short session name (`df-<n>`, determinism.md §5).
 
    The final line is `DOCFLOW_OK …` / `DOCFLOW_FAIL …`. On FAIL — **1 retry**; FAIL again →
    `status: failed` in the manifest, the run continues.
-7. **User Guide index** (parent) per [`./templates/user-guide-index.md`](./templates/user-guide-index.md):
-   from the H1 + lead of every doc, grouped by feature/area, every flow linked. An existing index is
-   updated in place: new flows added, removed ones taken out, the rest left as written.
+7. **Index pages** (parent), in the guide's language, per layout.md §The README pages: the case page
+   `<feature>/<case>/README.md` ([`./templates/case-page.md`](./templates/case-page.md)) links every
+   variant; the feature page `<feature>/README.md` ([`./templates/feature-page.md`](./templates/feature-page.md))
+   links every case; the index `<target>/README.md` ([`./templates/user-guide-index.md`](./templates/user-guide-index.md))
+   links every feature. A new page is written from the template; an existing one is updated in place —
+   new lines added, removed ones taken out, the rest left as written.
 8. **Video** (unless off), for every flow the agent reported with `video=re-record` (a new flow, or
    an update whose diff changed anything):
    ```bash
    "${CLAUDE_PLUGIN_ROOT}/skills/user-documentation/scripts/replay-screencast.sh" \
-     "<target>/.docgen/journals/<slug>.jsonl" "<target>/screencasts/<slug>.webm" \
+     "<target>/.docgen/journals/<slug>.jsonl" "<target>/<slug>/video.webm" \
      "<target>/.docgen/auth-<role>.json" "<base-url>" "<start-url>"
    ```
    with `VIEWPORT=<size>` and `DEVICE="<device>"` from the manifest (none for desktop) in its
@@ -238,9 +236,9 @@ test account from the project's own files.
    text. No chapter cards, no internal notes. Read the exit code before touching
    the doc:
    - **0** — every step replayed → the doc's video section (the style guide's «Screencast» heading in
-     the doc's language) embeds `screencasts/<slug>.webm` right after the lead; on an update it is
+     the doc's language) embeds its own `video.webm` right after the lead; on an update it is
      already there and now shows the new video. Pass every `OK with warnings:` item on to the user.
-   - **3** / **1** — the script deleted the partial recording and left any earlier `<slug>.webm`
+   - **3** / **1** — the script deleted the partial recording and left any earlier `video.webm`
      untouched: a new doc gets no video section; an updated doc keeps the earlier video — and since
      that video no longer matches the doc, say so in the report («video is outdated: <reason>»).
    A mutating flow carries cleanup steps (doc-flow): the replay runs them before recording, so the
@@ -277,13 +275,19 @@ test account from the project's own files.
   in the report — no silent skips.
 - Every step that operates a control shows that control framed and numbered with the step's number.
 - An update changed only what `diff-flow.py` named; unchanged steps kept their text and files.
-- `validate-docs.py` is green on the target; the index links every flow.
+- `validate-docs.py` is green on the target: the tree of layout.md, every page linking every child,
+  every guide in the manifest.
 - Every flow with a video has a video recorded from its current journal, or the report says why not.
 - `.docgen/` holds the manifest and every walked flow's journal; no `auth-*.json` is committed.
 - All `df-*`, `rp-*`, `dg-auth` sessions are closed; a stack the run started is stopped.
 
 ## Anti-patterns
 
+- **Don't invent a path.** Every folder, file name and manifest path comes from layout.md; a guide
+  outside `<feature>/<case>/<variant>/guide.md`, a Cyrillic or spaced folder name, a screenshot
+  outside the guide's own `screenshots/` — the validator rejects them all.
+- **Don't overwrite another variant.** A new condition on the same task is a new variant folder;
+  only the same request (the same variant) updates an existing guide.
 - **Don't invent UI.** No fact outside the journal/snapshot (the one exception, `doc_type: auth`, is
   in [`../../agents/doc-flow.md`](../../agents/doc-flow.md)).
 - **Don't structure a guide by AC.** The reader thinks in tasks; AC only check coverage.
@@ -309,15 +313,18 @@ test account from the project's own files.
 
 ## Templates / References / Scripts
 
-- [`./templates/flow-doc.md`](./templates/flow-doc.md) — one flow document.
-- [`./templates/user-guide-index.md`](./templates/user-guide-index.md) — the index.
-- [`./references/style-guide.md`](./references/style-guide.md), [`./references/determinism.md`](./references/determinism.md),
+- [`./templates/flow-doc.md`](./templates/flow-doc.md) — one guide (`guide.md`).
+- [`./templates/user-guide-index.md`](./templates/user-guide-index.md), [`./templates/feature-page.md`](./templates/feature-page.md),
+  [`./templates/case-page.md`](./templates/case-page.md) — the three `README.md` pages.
+- [`./references/layout.md`](./references/layout.md), [`./references/style-guide.md`](./references/style-guide.md), [`./references/determinism.md`](./references/determinism.md),
   [`./references/flow-inventory.md`](./references/flow-inventory.md), [`./references/update.md`](./references/update.md).
 - `scripts/shot.sh` — one screenshot, optionally with the numbered click frame (`mark.js`).
 - `scripts/diff-flow.py` — what changed between the documented walk and a new one; `--apply`.
 - `scripts/replay-screencast.sh` — the video from a journal, with the click frames.
-- `scripts/validate-docs.py` — the mechanical gate. Tests: `scripts/test-diff-flow.py`,
-  `scripts/test-replay-screencast.sh`, `scripts/test-validate-docs.py`.
+- `scripts/validate-docs.py` — the mechanical gate (the tree, the pages, every guide).
+- `scripts/migrate-tree.py` — moves a guide of the flat layout (plugin < 2.0) into the tree.
+- Tests: `scripts/test-diff-flow.py`, `scripts/test-replay-screencast.sh`,
+  `scripts/test-validate-docs.py`, `scripts/test-migrate-tree.py`.
 - [`../verify-ui/SKILL.md`](../verify-ui/SKILL.md) — the same CLI canon, a different goal (a verdict).
 
 ## Example invocations
@@ -337,11 +344,13 @@ Agent(subagent_type="ai-sdd:doc-flow", prompt="
   file paths. End with the HANDOVER block, under ~4k tokens, no raw logs.
   Document ONE flow of 'Example Shop' (base_url http://localhost:5173, embed_syntax markdown,
   language uk, data_prefix 'Docgen:').
-  Flow entry: {"slug":"create-category", "mode":"new", ... (the full entry, absolute paths)}.
+  Flow entry: {"slug":"categories/create-category/basic", "mode":"new", ... (the full entry,
+  absolute paths)}.
   Story US-02: As a user I want to create my own category so that … AC: AC-03, AC-04 (text …).
-  Read first: <abs>/references/style-guide.md, <abs>/references/determinism.md,
+  Read first: <abs>/references/style-guide.md, <abs>/references/layout.md, <abs>/references/determinism.md,
   template <abs>/templates/flow-doc.md. Scripts: <abs>/scripts/. Auth: state-load
-  <abs>/.docgen/auth-user.json. Session: df-1. Other flows of the guide: Створення чеку.
+  <abs>/.docgen/auth-user.json. Session: df-1. Other guides: «Створення чека вручну» —
+  receipt-recognition/create-receipt-manually/basic/guide.md.
   End with the DOCFLOW_OK/DOCFLOW_FAIL sentinel line.")
 ```
 
