@@ -63,7 +63,11 @@ claude plugin marketplace add vetaloffline/vetaloffline-team-marketplace --scope
    python3 scripts/check-skills.py          # скіли: поля SKILL.md з документації, опис влазить у список скілів
    python3 scripts/check-plugin-refs.py     # скіл → агент, посилання між файлами, скрипти хуків
    bash scripts/check-version-bump.sh main  # змінив плагін → підняв version і є запис у CHANGELOG.md
+   python3 scripts/check-evals.py           # файли eval-кейсів у plugins/*/evals/
    ```
+   Змінив `agents/`, `skills/`, `hooks/` чи `evals/` плагіна — перед пушем запусти поведінкові тести
+   (`bash scripts/run-evals.sh plugins/<назва>`, платно: кожен прогін — виклик моделі), подивись звіт і виріши,
+   що виправити. Деталі — у [CLAUDE.md](CLAUDE.md).
    CI запускає це на кожен PR разом із тестами самих перевірок (`scripts/test-check-*.sh`) і тестами плагінів
    (`hooks/test-*`, `skills/*/scripts/test-*`). Мердж у `main` — лише коли зелена перевірка `all-checks`.
    Лінтер агентів читає таблицю «The roster» у `skills/_shared/agent-roster.md` плагіна: read-only агент —

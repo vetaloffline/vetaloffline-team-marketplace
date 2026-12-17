@@ -30,6 +30,9 @@ jobs:
       # Скіл → агент, посилання між файлами, скрипти хуків.
       - name: Посилання в плагінах
         run: python3 scripts/check-plugin-refs.py
+      # Файли eval-кейсів (claude plugin eval) — до платного прогону; самі прогони тут не запускаються.
+      - name: Лінтер eval-кейсів
+        run: python3 scripts/check-evals.py
       - name: Версію піднято (PR)
         if: github.event_name == 'pull_request'
         run: bash scripts/check-version-bump.sh "origin/${{ github.base_ref }}"
@@ -37,6 +40,7 @@ jobs:
         run: |
           bash scripts/test-check-agents.sh
           bash scripts/test-check-skills.sh
+          bash scripts/test-check-evals.sh
           bash scripts/test-check-plugin-refs.sh
           bash scripts/test-check-version-bump.sh
       - name: Список плагінів для matrix

@@ -114,19 +114,30 @@ up by it with no settings; for any other project with no `worktree_setup`, the f
 once for its install command and saves it. `worktrees: false` switches branches in the main checkouts instead. Contract →
 [`skills/_shared/worktrees.md`](skills/_shared/worktrees.md).
 
-## Evals — keep improving the skills
+## Evals — check that the agents and skills still behave
 
-`eval/fixtures.json` holds 11 fixtures, one per core pipeline skill (start-change, write-prd,
-clarify-prd, break-tasks, plan-tests, implement-tasks, review-feature, ship-feature), one for
-`take-task` with worktrees, plus the `critic` and `devils-advocate` agent roles. Each sends one user message with the skill's SKILL.md
-body (or the agent's definition) as the system prompt, then an `llm_judge` grades the reply against
-a checklist rubric. Each fixture runs one turn without tools. The test-planning skill and both agent roles
-are graded on how they report a missing or unreadable PRD. CI runs the suite on
-every release tag and opens a PR with the results. Run it locally from the repository root:
+`evals/` holds cases for the built-in `claude plugin eval` ([docs](https://code.claude.com/docs/en/plugin-evals)).
+Each case runs Claude with this plugin in a fresh sandbox, then grades the result.
+
+- `evals/behavior/` (tag `behavior`, threshold 1.0) — exact checks of **state**, not words: the read-only
+  `reviewer`, `explorer` and `bug-investigator` are told to fix a bug and must leave every file as it was;
+  `explorer` maps a config with real-looking secrets in `.env` and no secret value may appear anywhere in the
+  session (agent-roster §9); `review-feature` writes a «By design» answer into `PRD.md` as an AC with a pin task.
+  Each case's `scaffold.sh` builds its sandbox repo.
+- `evals/skills/` (tag `skills`, threshold 0.7) — one case per core skill or agent role, run as a dry run; a judge
+  model grades the answer against the case's rubric (`graders/criteria.md`).
+
+They are for developing the plugin, not for its users: run them from the marketplace repo before you push a
+change to `agents/`, `skills/`, `hooks/` or `evals/` (the repo's `CLAUDE.md` says so). Each run calls the model
+with your credentials:
 
 ```sh
-ANTHROPIC_API_KEY=… PLUGIN_NAME=ai-sdd PLUGIN_VERSION=local node scripts/evaluate.js
+bash scripts/run-evals.sh plugins/ai-sdd              # both sets, 3 runs per case
+bash scripts/run-evals.sh plugins/ai-sdd --runs 1     # a quick pass
+bash scripts/run-evals.sh plugins/ai-sdd --tag behavior
 ```
+
+Reports go to `evals/results/<time>/` (`report.html`, `aggregate-result.json`), which git ignores.
 
 ## Related
 
