@@ -11,6 +11,8 @@ Breaking change → нова major-версія і секція `### Breaking` �
 
 - `critic`: `color: magenta` → `purple`. Claude Code приймає лише red, blue, green, yellow, purple, orange, pink,
   cyan, тож `magenta` мовчки ігнорувався. Знайшов новий лінтер агентів.
+- `bump-version`: `test-next-version.sh` падав на машині без git-особи (CI): `git tag -a` вимагає ім'я й пошту.
+  Тест задає тестову особу сам. Знайшов CI, який тепер запускає `skills/*/scripts/test-*`.
 
 #### Changed
 

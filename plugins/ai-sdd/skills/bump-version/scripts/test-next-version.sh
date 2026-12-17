@@ -3,6 +3,9 @@
 # test-next-version.sh — checks next-version.sh on throwaway repos. Run: bash test-next-version.sh
 #
 set -euo pipefail
+# A test identity for every git command here: CI runners have no user.name/user.email, and
+# `git tag -a` needs one.
+export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@example.test GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@example.test
 
 here=$(cd "$(dirname "$0")" && pwd)
 script="$here/next-version.sh"
