@@ -10,15 +10,31 @@ permissions:
   contents: read
 
 jobs:
-  # Без Claude Code і без ключів: JSON, відповідність name/version, symlink.
+  # Без Claude Code і без ключів: JSON, name/version, symlink, агенти, посилання, підняту версію.
   static-validate:
     runs-on: ubuntu-latest
     outputs:
       plugins: ${{ steps.list.outputs.plugins }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # check-version-bump порівнює з базою PR
       - name: Статична перевірка
         run: bash scripts/check-marketplace.sh
+      # Агенти проти документації Claude Code і таблиці skills/_shared/agent-roster.md; без моделі.
+      - name: Лінтер агентів
+        run: python3 scripts/check-agents.py
+      # Скіл → агент, посилання між файлами, скрипти хуків.
+      - name: Посилання в плагінах
+        run: python3 scripts/check-plugin-refs.py
+      - name: Версію піднято (PR)
+        if: github.event_name == 'pull_request'
+        run: bash scripts/check-version-bump.sh "origin/${{ github.base_ref }}"
+      - name: Тести перевірок
+        run: |
+          bash scripts/test-check-agents.sh
+          bash scripts/test-check-plugin-refs.sh
+          bash scripts/test-check-version-bump.sh
       - name: Список плагінів для matrix
         id: list
         run: echo "plugins=$(jq -c '[.plugins[] | select(.source | type == "string") | .source]' .claude-plugin/marketplace.json)" >> "$GITHUB_OUTPUT"
@@ -42,12 +58,18 @@ jobs:
         run: claude plugin validate . --strict
       - name: Плагін ${{ matrix.plugin }}
         run: claude plugin validate "${{ matrix.plugin }}" --strict
-      - name: Тести плагіна (hooks/test-*.sh)
+      - name: Тести плагіна (hooks/test-*, skills/*/scripts/test-*)
         run: |
           shopt -s nullglob
-          tests=("${{ matrix.plugin }}"/hooks/test-*.sh)
+          p="${{ matrix.plugin }}"
+          tests=("$p"/hooks/test-*.sh "$p"/hooks/test-*.py "$p"/skills/*/scripts/test-*.sh "$p"/skills/*/scripts/test-*.py)
           [ ${#tests[@]} -gt 0 ] || { echo "тестів нема"; exit 0; }
-          for t in "${tests[@]}"; do echo "== $t"; bash "$t"; done
+          rc=0
+          for t in "${tests[@]}"; do
+            echo "== $t"
+            case "$t" in *.py) python3 "$t" ;; *) bash "$t" ;; esac || rc=1
+          done
+          exit $rc
 
   # Необов'язково: запускає модель, тому потрібен секрет ANTHROPIC_API_KEY. Без секрету крок пропускається.
   smoke-install:
@@ -71,3 +93,16 @@ jobs:
       - name: Пропущено
         if: env.ANTHROPIC_API_KEY == ''
         run: echo "ANTHROPIC_API_KEY не задано — smoke-install пропущено"
+
+  # Одна обов'язкова перевірка для захисту main: зелена, лише коли зелені всі job вище. Matrix-імена
+  # plugin-validate (…) міняються з кожним новим плагіном, тож захист вимагає саме цю.
+  all-checks:
+    if: always()
+    needs: [static-validate, plugin-validate, smoke-install]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Усі перевірки зелені
+        run: |
+          echo "static-validate=${{ needs.static-validate.result }} plugin-validate=${{ needs.plugin-validate.result }} smoke-install=${{ needs.smoke-install.result }}"
+          [ "${{ needs.static-validate.result }}" = success ] && [ "${{ needs.plugin-validate.result }}" = success ] \
+            && [ "${{ needs.smoke-install.result }}" = success ]

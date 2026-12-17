@@ -5,6 +5,21 @@ Breaking change → нова major-версія і секція `### Breaking` �
 
 ## ai-sdd
 
+### [2.2.1] — 2026-12-17
+
+#### Fixed
+
+- `critic`: `color: magenta` → `purple`. Claude Code приймає лише red, blue, green, yellow, purple, orange, pink,
+  cyan, тож `magenta` мовчки ігнорувався. Знайшов новий лінтер агентів.
+- `bump-version`: `test-next-version.sh` падав на машині без git-особи (CI): `git tag -a` вимагає ім'я й пошту.
+  Тест задає тестову особу сам. Знайшов CI, який тепер запускає `skills/*/scripts/test-*`.
+
+#### Changed
+
+- `agent-roster.md`: таблиця «The roster» тепер — перевірюваний контракт. `scripts/check-agents.py` маркетплейсу
+  звіряє з нею кожен `agents/*.md` у CI (model, effort, read-only через `disallowedTools`, явний `tools:` без
+  `Agent` для агентів, що пишуть) і ловить поля, яких Claude Code не знає або ігнорує в плагінах.
+
 ### [2.2.0] — 2026-12-17
 
 #### Added
