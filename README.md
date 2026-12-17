@@ -59,9 +59,12 @@ claude plugin marketplace add vetaloffline/vetaloffline-team-marketplace --scope
    ```bash
    claude plugin validate . --strict
    claude plugin validate ./plugins/<назва> --strict
-   python3 scripts/check-agents.py        # агенти: поля з документації Claude Code, контракт agent-roster.md
-   bash scripts/test-check-agents.sh      # тести самого лінтера
+   python3 scripts/check-agents.py          # агенти: поля з документації Claude Code, контракт agent-roster.md
+   python3 scripts/check-plugin-refs.py     # скіл → агент, посилання між файлами, скрипти хуків
+   bash scripts/check-version-bump.sh main  # змінив плагін → підняв version і є запис у CHANGELOG.md
    ```
+   CI запускає це на кожен PR разом із тестами самих перевірок (`scripts/test-check-*.sh`) і тестами плагінів
+   (`hooks/test-*`, `skills/*/scripts/test-*`). Мердж у `main` — лише коли зелена перевірка `all-checks`.
    Лінтер агентів читає таблицю «The roster» у `skills/_shared/agent-roster.md` плагіна: read-only агент —
    лише `disallowedTools: Write, Edit, NotebookEdit`, агент, що пише, — явний `tools:` без `Agent`, model і effort
    як у таблиці. Змінюєш агента — змінюй і таблицю; CI блокує PR, якщо вони розійшлися.
