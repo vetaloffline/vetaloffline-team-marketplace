@@ -10,21 +10,21 @@ Model is chosen by the **kind of work**, not by taste — judgment gets the stro
 
 | Agent | Kind of work | `model` | `effort` | Tools |
 |---|---|---|---|---|
-| `explorer` | brownfield scan / search (read-only) | `haiku` | `low` | Read, Grep, Glob, Bash |
+| `explorer` | brownfield scan / search (read-only) | `haiku` | `low` | every session tool except Write, Edit, NotebookEdit |
 | `test-author` | write the failing test (execution) | `sonnet` | `medium` → `high` on escalation | + Write, Edit |
 | `implementer` | green (execution) | `sonnet` | `medium` → `high` on escalation | + Write, Edit |
 | `refactor` | tidy while green (execution) | `sonnet` | `medium` → `high` on escalation | + Write, Edit |
 | `doc-flow` | walk one user flow + write its doc (execution) | `sonnet` | `medium` | + Bash, Write, Edit |
 | `pr-fixer` | drive one PR's checks to green: read logs, fix, push, repeat (execution) | `sonnet` | `medium` | + Bash, Write, Edit |
-| `reviewer` | independent review (judgment) | `opus` | `high` | Read, Grep, Glob, Bash |
-| `bug-investigator` | reproduce a bug, walk the chain, prove the cause, check every call site, propose fix options (judgment) | `opus` | `high` | Read, Grep, Glob, Bash, Agent (`explorer` only) |
-| `bug-reviewer` | try to refute a bug investigation (judgment) | `opus` | `high` | Read, Grep, Glob, Bash |
-| `review-verifier` | try to refute one dimension reviewer's findings in review-feature's full review (judgment) | `opus` | `high` | Read, Grep, Glob, Bash |
-| `critic` | coherence critique (judgment) | `opus` | `high` | Read, Grep, Glob |
-| `devils-advocate` | ambiguity hunt (judgment) | `opus` | `high` | Read, Grep, Glob |
-| `researcher` | competitive / adjacent-solution research (ideation) | `sonnet` | `medium` | Read, Grep, Glob, WebSearch, WebFetch |
-| `strategist` | generate the 3 strategic approaches (judgment) | `opus` | `high` | Read, Grep, Glob |
-| `analyst` | multi-perspective review of approaches (judgment) | `opus` | `high` | Read, Grep, Glob |
+| `reviewer` | independent review (judgment) | `opus` | `high` | every session tool except Write, Edit, NotebookEdit |
+| `bug-investigator` | reproduce a bug, walk the chain, prove the cause, check every call site, propose fix options (judgment) | `opus` | `high` | every session tool except Write, Edit, NotebookEdit |
+| `bug-reviewer` | try to refute a bug investigation (judgment) | `opus` | `high` | every session tool except Write, Edit, NotebookEdit |
+| `review-verifier` | try to refute one dimension reviewer's findings in review-feature's full review (judgment) | `opus` | `high` | every session tool except Write, Edit, NotebookEdit |
+| `critic` | coherence critique (judgment) | `opus` | `high` | every session tool except Write, Edit, NotebookEdit |
+| `devils-advocate` | ambiguity hunt (judgment) | `opus` | `high` | every session tool except Write, Edit, NotebookEdit |
+| `researcher` | competitive / adjacent-solution research (ideation) | `sonnet` | `medium` | every session tool except Write, Edit, NotebookEdit |
+| `strategist` | generate the 3 strategic approaches (judgment) | `opus` | `high` | every session tool except Write, Edit, NotebookEdit |
+| `analyst` | multi-perspective review of approaches (judgment) | `opus` | `high` | every session tool except Write, Edit, NotebookEdit |
 
 Rationale: judgment quality (review, critique, ambiguity, strategy, multi-perspective synthesis) is where a stronger model pays off; execution (write code/tests to a clear spec) is well served by a balanced model and escalates only when it gets stuck; a read-only scan is cheap. The **ideation trio** (`write-prd` step 3, gated by the depth dial) follows the same logic: `researcher` is gathering-and-citing work (balanced model + web tools), while `strategist` and `analyst` are judgment (generating real alternatives, synthesizing across lenses) and get the strongest model. (Treat model-by-role as a sound principle — the headline "stronger orchestrator + cheaper workers wins by X%" claim from the multi-agent literature did not survive verification, so we lean on role-fit, not a magic ratio.)
 
@@ -151,17 +151,24 @@ applies this table to the block.
 
 ## Nesting (sub-agents of sub-agents)
 
-Claude Code lets a sub-agent spawn its own sub-agents when its `tools:` lists `Agent`, down to
+Claude Code lets a sub-agent spawn its own sub-agents when it has the `Agent` tool (listed in
+`tools:`, or inherited when there is no `tools:`), down to
 `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` layers below the main conversation (default 3; `1` turns
 nesting off) — [sub-agents docs](https://code.claude.com/docs/en/sub-agents). In this plugin:
 
-- **Only `bug-investigator` has `Agent`,** and it spawns only `ai-sdd:explorer` — to search call sites
-  and sibling paths in parallel while it keeps the cause analysis. Depth used: session → bug-investigator
-  → explorer = 2 layers, inside the default.
-- **Every other agent is a leaf** (no `Agent` in `tools:`): judgment agents (reviewer, review-verifier,
-  critic, devils-advocate, bug-reviewer, strategist, analyst) are valuable because they are
-  independent, and explorer/researcher must stay cheap. Give another agent `Agent` only for a real
-  fan-out it cannot do with its own tools, and add it to this list.
+- **Read-only agents may dispatch read-only agents** — any agent that cannot edit files (here: the
+  ones with `disallowedTools: Write, Edit, NotebookEdit`, such as `ai-sdd:explorer`; or the built-in
+  `Explore`) — to search or gather facts in parallel. Never an agent that can write (`test-author`,
+  `implementer`, `refactor`, `doc-flow`, `pr-fixer`, `general-purpose`).
+- **The child brings facts, the verdict stays the parent's.** A judgment agent (reviewer,
+  review-verifier, critic, devils-advocate, bug-investigator, bug-reviewer, strategist, analyst) is
+  valuable because it is independent: it never hands its judgment to a child and opens every
+  `file:line` it relies on itself. Dispatch only when the fan-out pays off (many repos, call sites or
+  sources); one quick search is cheaper done yourself.
+- **Execution agents are leaves** (`test-author`, `implementer`, `refactor`, `doc-flow`, `pr-fixer`
+  keep an explicit `tools:` list without `Agent`).
+- Depth: session → the skill's agent → its child = 2 layers, inside the default. A child dispatches
+  further only when it really must.
 - Which pattern (fan-out, voting, orchestrator-workers, routing, prompt-chaining, evaluator) might help
   a step, and when to use one, offer it or leave it: [`agent-patterns.md`](./agent-patterns.md). An agent
   never asks the user; it names the pattern in its HANDOVER `next:`.
@@ -170,10 +177,27 @@ nesting off) — [sub-agents docs](https://code.claude.com/docs/en/sub-agents). 
 - A user who needs deeper nesting raises `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` (e.g. `5`) in the
   `env` of their settings; the plugin cannot set it.
 
-## Read-only means the tool list, not Bash
+## Read-only agents: every tool except editing
 
-Agents marked read-only have no Write/Edit, but those with `Bash` could still change files through
-it. A plugin cannot narrow Bash: Claude Code ignores `hooks` and `permissionMode` in a plugin's agents
-([plugins reference](https://code.claude.com/docs/en/plugins-reference)). The prompt forbids writes; a
-project that wants it enforced adds Bash deny rules (`git commit *`, `git push *`, …) to
-`permissions.deny` in its settings — they apply to sub-agents too.
+A read-only agent has no `tools:` list, only `disallowedTools: Write, Edit, NotebookEdit`. It inherits
+every tool the session has — today's and whatever the user adds later: Bash, the web, MCP servers
+(tracker, design, docs), browser tools, `Agent` ([sub-agents docs](https://code.claude.com/docs/en/sub-agents):
+without `tools` a sub-agent "inherits every tool available to subagents"; `disallowedTools` removes
+from that list). No tool is named on purpose: tools change, the rule does not.
+
+Use them to get facts the code does not show: run the app, its containers or a load test, open the
+UI in a browser, look at a game's visuals, read the ticket or the design. **Read-only means changing
+nothing that matters, not "reading files only":**
+
+- no edits to code, tests, config, data or git state of any repo (no commit, checkout, stash, reset,
+  push); scratch files only in a temp directory outside the repos, deleted before you return;
+- nothing written to an external system — no ticket, comment, design, message or record created,
+  changed or sent; read only;
+- local or test environment only, never a shared or production one;
+- stop what you started (containers, servers, browser sessions) before you return, unless your own
+  prompt says to hand it over (bug-investigator's `STACK:`).
+
+This is a rule of the prompt, not a limit Claude Code enforces: Bash and MCP tools can still write.
+A plugin cannot add one — Claude Code ignores `hooks`, `mcpServers` and `permissionMode` in a plugin's
+agents ([sub-agents docs](https://code.claude.com/docs/en/sub-agents)). A project that wants hard
+limits adds deny rules (`git commit *`, `git push *`, …) to `permissions.deny` in its settings.

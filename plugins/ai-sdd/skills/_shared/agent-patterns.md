@@ -74,8 +74,9 @@ dispatching skill reads it like any other handover and applies the table above.
 
 - **Two agents never change the same checkout.** Parallel code changes need a worktree per agent
   ([`worktrees.md`](./worktrees.md) §Per-agent worktrees inside a change).
-- **Judgment agents stay leaves.** `reviewer`, `critic`, `devils-advocate` and the other judgment
-  agents get no `Agent` tool; their value is that they are independent (agent-roster §Nesting).
+- **Judgment agents keep the verdict.** `reviewer`, `critic`, `devils-advocate` and the other judgment
+  agents may dispatch read-only agents for facts, never an agent that writes, and never hand the
+  judgment itself to a child; their value is that they are independent (agent-roster §Nesting).
 - **Plain `Agent` calls first.** Parallel agents are several `Agent` calls in one message. A
   `Workflow` script runs only where a skill already runs one, or when the user asked for it in
   their own words.

@@ -10,7 +10,7 @@ description: >
 model: opus
 effort: high
 color: pink
-tools: Read, Grep, Glob
+disallowedTools: Write, Edit, NotebookEdit
 owner: vitalii.motylevskyi@webpros.com
 ---
 

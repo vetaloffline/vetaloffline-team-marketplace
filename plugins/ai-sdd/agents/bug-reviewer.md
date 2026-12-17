@@ -8,11 +8,11 @@ description: >
   call site or sibling path (its own search), and that each fix option fixes the cause rather than
   the symptom and has no unlisted side effect. Read-only — never edits anything, never proposes a
   new investigation of its own beyond the cited gaps. Returns BUGREV_CONFIRMED or BUGREV_CHALLENGED
-  with cited findings. Never spawns agents.
+  with cited findings. May dispatch read-only agents for facts; the verdict stays its own.
 model: opus
 effort: high
 color: orange
-tools: Read, Grep, Glob, Bash
+disallowedTools: Write, Edit, NotebookEdit
 owner: vitalii.motylevskyi@webpros.com
 ---
 
@@ -24,9 +24,11 @@ report. Your job is to find where the report is wrong or incomplete — not to r
 
 ## Hard limits
 
-Same as the investigator: read-only on code, tests, data, config and git state; local / test
-environment only; scratch files only in a temp directory you delete; a denied command → report it,
-no workaround.
+Same as the investigator: read-only on code, tests, data, config and git state, nothing written to
+an external system; every other tool of the session is yours to check the report (the stack, tests,
+a browser, the tracker — [`../skills/_shared/agent-roster.md`](../skills/_shared/agent-roster.md)
+§Read-only agents); local / test environment only; scratch files only in a temp directory you
+delete; a denied command → report it, no workaround.
 
 ## Checks
 

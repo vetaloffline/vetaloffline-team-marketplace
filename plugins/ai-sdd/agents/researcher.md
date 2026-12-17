@@ -10,7 +10,7 @@ description: >
 model: sonnet
 effort: medium
 color: orange
-tools: Read, Grep, Glob, WebSearch, WebFetch
+disallowedTools: Write, Edit, NotebookEdit
 owner: vitalii.motylevskyi@webpros.com
 ---
 
