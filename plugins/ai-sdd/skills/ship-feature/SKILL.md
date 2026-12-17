@@ -10,21 +10,16 @@ description: >-
   "створи PR для {id}", "changelog для {id}". Gate: refuses unless
   docs/changes/{id}/_review/review-<date>.md shows PASS (review-feature) and change.md is
   status: ready-for-mr (sync updated docs/system/).
-  First brings every branch up to date with its default branch (rebase while unpushed, merge once
-  pushed; a conflict is asked, never resolved alone), then, before any push or PR, runs the
-  built-in /security-review in each repo (security_review_before_mr), then the built-in /simplify
-  over each repo's change (simplify_before_mr), and the security scanners (cmd_secrets /
-  cmd_audit) with the gate. Runs the feature end-to-end to confirm it actually works (not just green tests), drafts a
-  changelog and a PR description that link PRD/ACs/ADRs and the SDLC-Task commit history, checked
-  against each repo's actual diff — filling
-  the repo's own PR/MR template when it has one, with no secrets, and closing a GitHub-issue ticket
-  from exactly one PR — detects the git
-  forge (gh for GitHub / glab for GitLab) and proposes the right PR-create command. Once the PR
-  exists it reads every check of its pipeline, fixes each failing one on the change's branch and
-  repeats until all are green, asking the user whenever the cause is unclear (another repo, merge
-  order, flaky/infra, PRD/contract, secrets). Then records the PR links in change.md mr:.
-  Never merges and never turns on auto-merge — merging is the user's call.
-  Output: docs/changes/{id}/CHANGELOG.md + the PR URL with its checks report.
+  Brings every branch up to date with its default branch (a conflict is asked, never resolved
+  alone); before any push runs the built-in /security-review (security_review_before_mr), /simplify
+  (simplify_before_mr) and the scanners (cmd_secrets / cmd_audit) with the gate. Runs the feature
+  end-to-end, drafts a changelog and a PR description — the repo's PR/MR template when it has one,
+  linking PRD/ACs/ADRs and the SDLC-Task commits, checked against each repo's diff, no secrets,
+  closing a GitHub-issue ticket from exactly one PR — and proposes the PR-create command for the
+  forge (gh / glab). Then reads every check of the PR's pipeline and fixes each failing one until
+  all are green, asking whenever the cause is unclear (another repo, merge order, flaky/infra,
+  PRD/contract, secrets); records the PR links in change.md mr:. Never merges, never turns on
+  auto-merge. Output: docs/changes/{id}/CHANGELOG.md + the PR URL with its checks report.
 triggers:
   - /ai-sdd:ship-feature
   - "ship "
