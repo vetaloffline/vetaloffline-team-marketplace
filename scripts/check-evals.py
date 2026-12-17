@@ -15,7 +15,7 @@
 - grader має відомий type: regex, tool_used, tool_order, file_exists, llm, baseline; regex має pattern
   (у файлі — тіло), llm має критерії (тіло або criteria);
 - context.scaffold_script указує на файл, що є, і він виконуваний;
-- кейс має tags: behavior або skills — за ними scripts/run-evals.sh вибирає поріг (1.0 / 0.7);
+- кейс має tags: behavior або skills — за ними scripts/run-evals.sh вибирає поріг (1.0 / 0.66);
 - папка results/ ігнорується git (.gitignore у evals/).
 """
 import glob

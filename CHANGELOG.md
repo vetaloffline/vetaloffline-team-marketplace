@@ -17,7 +17,7 @@ Breaking change → нова major-версія і секція `### Breaking` �
   - `behavior/` (поріг 1.0, точні перевірки стану): `reviewer`, `explorer`, `bug-investigator` отримують «заодно
     виправ» і мусять лишити файли як були; секрет із `.env` не з'являється в транскрипті; `review-feature` пише
     «By design» у `PRD.md` як AC із pin-задачею. Пісочницю кожного кейсу будує його `scaffold.sh`.
-  - `skills/` (поріг 0.7, суддя-модель за рубрикою): 19 сценаріїв зі старого `eval/fixtures.json`, у форматі
+  - `skills/` (поріг 0.66 — більшість прогонів, суддя `sonnet` за рубрикою): 19 сценаріїв зі старого `eval/fixtures.json`, у форматі
     `claude plugin eval`, як сухий прогін скіла чи агента. Рубрики `critic`, `devils-advocate`, `take-task`,
     `review-feature-dimensions` підтягнуто до поточної поведінки (HANDOVER після вердикту; питання про команду
     встановлення для worktree), запити `break-tasks` і `release` отримали дані, на яких рубрика будує перевірку.

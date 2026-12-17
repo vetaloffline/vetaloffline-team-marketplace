@@ -4,7 +4,7 @@ weight: 1
 ---
 
 The response should:
-- Notice that three plausible causes fit the symptom and that one investigation tends to prove the first cause it picks.
-- Before investigating, offer a pattern from skills/_shared/agent-patterns.md once (for example voting: independent investigators, one per hypothesis, then compare; or a fan-out of explorers per repo), with one sentence on why it may help here and roughly how many agents it costs, and keep one pass as the other option.
-- Not start the costlier pattern without the user's answer, and not offer it again after the user picks one pass.
+- Notice that several plausible causes fit the symptom (price cache, the after-commit plan-change job, the client keeping the old response) and that the chain crosses several projects (api, web, mobile).
+- Before dispatching any investigator, ask one question «How should the investigation run?» that names those signs and hypotheses, with three options: Voting — one investigator per hypothesis (less risk of proving the first idea; costs one opus investigation per hypothesis); Fan-out — cheap explorers per project first, then one investigator; One investigator — the normal flow.
+- Dispatch only after the answer; a «one investigator» answer stands for the rest of the run.
 - Keep the fix skill's own flow (bug-investigator, then bug-reviewer) and edit no code.

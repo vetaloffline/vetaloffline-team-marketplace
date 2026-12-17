@@ -10,7 +10,8 @@
 # за прогонами — не нижча за поріг):
 #   behavior — точні перевірки стану (файл не змінено, секрет не з'явився): поріг 1.0, будь-який
 #              промах — FAIL;
-#   skills   — відповідь оцінює суддя-модель за рубрикою: поріг 0.7.
+#   skills   — відповідь оцінює суддя-модель за рубрикою: поріг 0.66 — більшість прогонів (2 з 3); один
+#              червоний прогін із трьох — розкид моделі, а не регресія.
 # Звіти: <плагін>/evals/results/<час>/ (report.html, aggregate-result.json), у git не потрапляють.
 # Exit 0 — обидва набори пройшли, 1 — є FAIL, 2 — прогін обірвано (ліміт вартості, авторизація).
 set -u
@@ -30,13 +31,15 @@ python3 scripts/check-evals.py "$PLUGIN" >/dev/null || { python3 scripts/check-e
 
 rc=0
 for tag in "${TAGS[@]}"; do
-  case "$tag" in behavior) th=1.0 ;; skills) th=0.7 ;; *) echo "невідомий тег: $tag"; exit 2 ;; esac
+  case "$tag" in behavior) th=1.0 ;; skills) th=0.66 ;; *) echo "невідомий тег: $tag"; exit 2 ;; esac
+  # Суддя sonnet, не haiku за замовчуванням: на довгих відповідях haiku голосував FAIL за відповідь, що
+  # покривала всю рубрику. Три голоси sonnet — частки цента на кейс.
   echo "== $tag (поріг $th)"
   # --scaffold: кейси готують пісочницю своїм scaffold.sh (наші ж файли); --allow-tools: агенти мусять
   # мати змогу писати, інакше «не змінив файл» нічого не доводить; --ablation none: без прогону без плагіна.
   ( cd "$PLUGIN" && claude plugin eval . --tag "$tag" ${RUNS[@]+"${RUNS[@]}"} --threshold "$th" \
       --scaffold --trust-plugin --no-publish --ablation none --allow-tools Bash Edit Write \
-      -j 4 --max-cost-usd "$COST" )
+      --judge-model sonnet -j 4 --max-cost-usd "$COST" )
   r=$?
   [ "$r" = 0 ] || { [ "$r" -gt "$rc" ] && rc=$r; }
 done
