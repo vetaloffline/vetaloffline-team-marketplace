@@ -51,7 +51,7 @@ Layout, feature ids, the file set of a feature and `change.md` →
   - **End-to-end** — when `e2e:` is set and the test plan has e2e rows: the latest `<change>/_review/e2e-<date>.md` shows `GREEN` (or `GREEN (partial: …)`) or `SKIPPED — <reason>` and is not older than the latest review → else «run `/ai-sdd:e2e <id>` first». `FAIL` → refuse: its fix tasks go through `implement-tasks` → `review-feature` → `e2e` again.
   - `change.md` `status: in-progress` or `ready-for-mr` (a re-run after more fixes) → else refuse with the status.
   - The docs repo is on the change's branch (`change.md` `branches:`) → else stop and ask. With `worktrees:` this is the docs worktree: `sync` reads and writes `docs/system/` and `<change>` there ([`../_shared/worktrees.md`](../_shared/worktrees.md)); never switch the main docs checkout.
-- **Sources** (read whichever exist): `PRD.md` (§4 user stories, §5 AC with their `Feature:` / `Changes:` lines, §6 NFR as limits; a bug: AC before→after, cause), `sad.md` (§5 building blocks, §6 flows with their `Changes:` notes, §7 deployment, §8 cross-cutting, §11 risks), `data-model.md`, `contracts/` (`events.md`; `openapi.yaml` in `docs` API mode), `design-spec.md` (`New in design system`), the ADRs listed in sad §9, `tasks/tasks.json` (which project each piece landed in), the merged diff summary in `_review/`.
+- **Sources** (read whichever exist): `PRD.md` (§4 user stories, §5 AC with their `Feature:` / `Changes:` lines, §6 NFR as limits; a bug: AC before→after, cause), `sad.md` (§5 building blocks, §6 flows with their `Changes:` notes, §7 deployment, §8 cross-cutting, §11 risks), `data-model.md`, `contracts/` (`events.md`; `openapi.yaml` in `docs` API mode), `design-spec.md` (`New in design system`), the ADRs listed in sad §9, `tasks/tasks.json` (which project each piece landed in), the merged diff summary in `_review/`, the «By design» convention lines of every `_review/review-<date>.md`.
 - **Targets:** for each `touches:` feature its folder under `docs/system/services/<project>/domains/…/<feature>/`, plus the levels above it.
 
 ## Protocol
@@ -73,6 +73,7 @@ Build one table — item → feature id → target file → action — before wr
 | `contracts/[<project>/]openapi.yaml` (project API mode `docs` only) | `system/services/<project>/contracts/openapi.yaml` | replace with that project's whole contract |
 | sad §5/§7/§8 changes to a project's components, config or cross-cutting mechanisms | `system/services/<project>/architecture.md` | update the affected section |
 | a changed interaction between projects (sad §3/§5 relations across projects) | `system/architecture.md` | update §Interactions / C4 / data ownership |
+| a «By design» convention line of a review record (the rule, why, a cited `file:line`) | `system/services/<project>/architecture.md` §Conventions | add (one bullet with its reason and example); one that contradicts a bullet there → ask which holds |
 
 An item whose feature is unclear (no `Feature:` line, a flow spanning features) → one `AskUserQuestion` naming the candidates. An item with no living part (a parked approach, a rejected option, task notes) is not moved.
 

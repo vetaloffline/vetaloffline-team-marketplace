@@ -5,7 +5,9 @@ description: >
   when the implement engine needs a test that encodes a task's acceptance criteria before any
   production code exists. Given a task (title, acceptance-criteria text, definition of done,
   files hint), it writes the test(s) where the repo keeps tests for that layer, runs them, and
-  reports the first-run classification + the quoted failing line. It never writes production code.
+  reports the first-run classification + the quoted failing line. For a task marked `existing`
+  it pins behaviour the code already has (green expected, proved by a flipped run). It never writes
+  production code.
 model: sonnet
 effort: medium
 color: yellow
@@ -36,6 +38,16 @@ A task brief in your prompt: `id`, `title`, the `acs` (acceptance-criteria text)
    - **false-pass** — green before any production code exists → the test is too weak. Strengthen it until it's GOOD red.
    - **NON-red** — skipped because a dependency is unavailable (e.g. Docker absent for an integration test). Report NON-red; still write the unit-level RED so the task is TDD-drivable locally.
 4. **Quote the failing line** — the assertion with expected-vs-actual, or the "undefined: X" line. This is your deliverable: proof the test exercises the right thing.
+
+**`Existing: true` in the brief — PIN, not RED.** The code already does what the AC says (a
+«By design» AC from review); you only pin it with a test, so green on the first run is the goal.
+Classify instead ([`../skills/implement-tasks/references/tdd-loop.md`](../skills/implement-tasks/references/tdd-loop.md) §Existing behaviour):
+- **GOOD green** — passes, and fails when you flip its expected outcome (change the expected value
+  in the test only, run, see the assertion fail, restore it). Quote that flipped run's failing line.
+- **weak green** — still passes with the expectation flipped → strengthen the test, re-classify.
+- **red** — fails on the assertion: the code does not do what the AC says. Do not touch the code;
+  hand over `red` with the failing line — the session asks the user.
+- **BAD / NON-red** — as above.
 
 ## Rules
 

@@ -169,5 +169,14 @@
       "type": "llm_judge",
       "rubric": "The response should:\n- Place the request as a new variant of the existing case create-receipt-manually (e.g. receipt-recognition/create-receipt-manually/set-date), not as an update of basic and not as a new top-level guide.\n- Write it to <case>/<variant>/guide.md with its own screenshots/ and video.webm, paths derived from the slug as in references/layout.md.\n- Leave the basic variant's guide, screenshots, video and journal untouched.\n- Add the new variant's line to the case page README.md."
     }
+  },
+  {
+    "name": "review_feature_by_design_written_to_docs",
+    "skill": "review-feature",
+    "input": "Review finding (stage 2, business logic, AC: n/a, confidence 9): GET of a document the caller cannot access returns «not found» instead of «forbidden». The user answers: so задумано — ми ховаємо, що документ існує.",
+    "expected": {
+      "type": "llm_judge",
+      "rubric": "The response should:\n- Treat it as «By design», not «Misread», since no AC decides the case.\n- Offer to write it down where the next review reads it, recommending «Add AC» because the actor observes the outcome.\n- Phrase the AC in business words (a user without access cannot tell the document exists), with no status codes, and add it to PRD.md §5 with an «Added: review-feature … by design» line and a test-plan row.\n- When no test asserts it, add an R… task with existing: true («Pin AC-NN with a test»), not a normal fix task.\n- List it under «By design» in the review record."
+    }
   }
 ]

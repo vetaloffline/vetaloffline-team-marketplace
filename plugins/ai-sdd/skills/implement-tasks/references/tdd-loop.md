@@ -41,6 +41,24 @@ RED or GREEN may meet a case whose business outcome no AC decides (empty or boun
 
 Delegated to the isolated `ai-sdd:refactor` agent (GREEN is `ai-sdd:implementer`'s). Tidy names, extract helpers, remove duplication — re-running the unit command after each change. If a refactor goes red and isn't trivially fixable, **revert it**; the task's job is the GREEN, not the cleanup. No new behaviour, never touch a test.
 
+## Existing behaviour — a task with `existing: true`
+
+`review-feature` adds such a task when the user marks a finding «By design»: the code already does
+what the task's `acs` say, and the task only pins it with a test. Its cycle is
+`SELECT → PIN → GATE → COMMIT` — no GREEN, no REFACTOR, no production code.
+
+**PIN** runs in `ai-sdd:test-author` with `Existing: true` in its prompt. It writes the test(s) for
+the `acs` and runs them; the first run is classified differently:
+
+| Class | What it looks like | Action |
+|---|---|---|
+| **GOOD green** | the test passes, **and** it fails when its expected outcome is flipped (the agent changes the expected value in the test, runs it, sees the assertion fail, restores it) | proceed to GATE |
+| **weak green** | passes, but still passes with the expectation flipped — it asserts nothing real | strengthen the test, re-classify |
+| **red** | fails on the assertion — the code does **not** do what the AC says | stop the task; the «By design» claim was wrong → ask the user: make it a normal task (drop `existing`, GREEN follows) or change the AC (a PRD change with its owner) |
+| **BAD / NON-red** | as in RED above | as in RED above |
+
+The agent quotes the flipped run's failing line as the proof. Commit type `test`, the same trailers.
+
 ## GATE — the task isn't done until this is clean
 
 Run, per the detected commands + settings:

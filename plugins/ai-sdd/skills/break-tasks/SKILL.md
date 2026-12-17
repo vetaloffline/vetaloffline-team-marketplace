@@ -83,7 +83,8 @@ Tech Lead.
       "acs": ["AC-01", "AC-02"],
       "dod": "one testable sentence",
       "files_hint": ["path/or/dir/the/task/touches"],
-      "staged": ["docs/changes/<id>/migrations/<NN>_create_x.up.sql"]   // layer: migration only
+      "staged": ["docs/changes/<id>/migrations/<NN>_create_x.up.sql"],  // layer: migration only
+      "existing": true   // optional: the code already does what the acs say; the task only pins it with a test
     }
   ]
 }
@@ -94,7 +95,7 @@ Tech Lead.
 - `deps` must form a **DAG** (no cycles) and reference only ids present in the file. The DAG edges are the `deps` arrows; the `_epic.md` `flowchart` renders the same edges.
 - **Serialization lanes** (how `implement-tasks` reads the DAG): `layer: migration` tasks are serialized into the ordered migration sequence; `layer: ui` is **not** auto-serialized (UI tasks parallelize); tasks with overlapping `files_hint` are serialized into the same lane regardless of layer. Everything else with no shared lane and satisfied `deps` runs in parallel within a phase.
 - Which layers are present is gated by `sad.md` frontmatter `target_surfaces` (a UI surface adds `ui`; a backend-only feature has none) → [`../_shared/surfaces.md`](../_shared/surfaces.md).
-- Ids are `T1…TN`. Fix tasks are appended later in the same shape: `/ai-sdd:review-feature` — `R1, R2, …` (a review finding the user chose to fix now; extra field `review: <date>`), `/ai-sdd:ship-feature` — the same `R…` numbering for a `/security-review` finding (`review: security-review-<date>`), and `/ai-sdd:e2e` — `E1, E2, …` (a product bug an end-to-end scenario found). `implement-tasks` runs them like any task.
+- Ids are `T1…TN`. Fix tasks are appended later in the same shape: `/ai-sdd:review-feature` — `R1, R2, …` (a review finding the user chose to fix now; extra field `review: <date>`), `/ai-sdd:ship-feature` — the same `R…` numbering for a `/security-review` finding (`review: security-review-<date>`), and `/ai-sdd:e2e` — `E1, E2, …` (a product bug an end-to-end scenario found). `implement-tasks` runs them like any task. `existing: true` marks a task that only adds a test for behaviour the code already has (a «By design» AC from `review-feature`); `break-tasks` itself never sets it.
 
 ## Questions for discussion
 
