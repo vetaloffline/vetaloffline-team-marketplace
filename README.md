@@ -59,7 +59,12 @@ claude plugin marketplace add vetaloffline/vetaloffline-team-marketplace --scope
    ```bash
    claude plugin validate . --strict
    claude plugin validate ./plugins/<назва> --strict
+   python3 scripts/check-agents.py        # агенти: поля з документації Claude Code, контракт agent-roster.md
+   bash scripts/test-check-agents.sh      # тести самого лінтера
    ```
+   Лінтер агентів читає таблицю «The roster» у `skills/_shared/agent-roster.md` плагіна: read-only агент —
+   лише `disallowedTools: Write, Edit, NotebookEdit`, агент, що пише, — явний `tools:` без `Agent`, model і effort
+   як у таблиці. Змінюєш агента — змінюй і таблицю; CI блокує PR, якщо вони розійшлися.
 6. Реліз: підняти `version` в обох файлах (breaking change → major), запис у `CHANGELOG.md`, мердж, потім тег з
    папки плагіна: `claude plugin tag --push` (створює тег `<назва>--v<версія>`). Без зміни `version`
    користувачі нового коду не отримають.

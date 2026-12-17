@@ -21,4 +21,5 @@
 
 - [ ] `claude plugin validate . --strict`
 - [ ] `claude plugin validate ./plugins/<назва> --strict`
+- [ ] `python3 scripts/check-agents.py` (змінювались агенти або `agent-roster.md`)
 - [ ] Тести плагіна (для `my-toolkit`: `bash plugins/my-toolkit/hooks/test-guard-main.sh`)

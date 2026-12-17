@@ -7,7 +7,7 @@ description: >
   emits cited findings only. It judges coherence, it does not propose new design.
 model: opus
 effort: high
-color: magenta
+color: purple
 disallowedTools: Write, Edit, NotebookEdit
 owner: vitalii.motylevskyi@webpros.com
 ---

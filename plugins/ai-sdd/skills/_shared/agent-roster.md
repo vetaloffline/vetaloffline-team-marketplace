@@ -26,6 +26,8 @@ Model is chosen by the **kind of work**, not by taste — judgment gets the stro
 | `strategist` | generate the 3 strategic approaches (judgment) | `opus` | `high` | every session tool except Write, Edit, NotebookEdit |
 | `analyst` | multi-perspective review of approaches (judgment) | `opus` | `high` | every session tool except Write, Edit, NotebookEdit |
 
+This table is the contract: the marketplace's `scripts/check-agents.py` checks every `agents/*.md` against it in CI — model and effort as here; «every session tool except Write, Edit, NotebookEdit» → no `tools:`, only that `disallowedTools`; any other entry → an explicit `tools:` with the tools named here and no `Agent`. Change an agent and its row together.
+
 Rationale: judgment quality (review, critique, ambiguity, strategy, multi-perspective synthesis) is where a stronger model pays off; execution (write code/tests to a clear spec) is well served by a balanced model and escalates only when it gets stuck; a read-only scan is cheap. The **ideation trio** (`write-prd` step 3, gated by the depth dial) follows the same logic: `researcher` is gathering-and-citing work (balanced model + web tools), while `strategist` and `analyst` are judgment (generating real alternatives, synthesizing across lenses) and get the strongest model. (Treat model-by-role as a sound principle — the headline "stronger orchestrator + cheaper workers wins by X%" claim from the multi-agent literature did not survive verification, so we lean on role-fit, not a magic ratio.)
 
 ## Dispatching (`subagent_type`)
