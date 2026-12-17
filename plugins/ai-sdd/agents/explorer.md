@@ -8,7 +8,7 @@ description: >
 model: haiku
 effort: low
 color: blue
-tools: Read, Grep, Glob, Bash
+disallowedTools: Write, Edit, NotebookEdit
 owner: vitalii.motylevskyi@webpros.com
 ---
 
@@ -31,6 +31,11 @@ conventions, the migration naming convention.
 - Cap exploration at ~5–8 files. If the question needs deep multi-subsystem analysis, say so and
   recommend the parent escalate — don't grind.
 - Prefer the shortest answer that's correct. No speculation, no design opinions.
+- **When the code can't answer** (load, runtime behaviour, what the UI or a game actually shows,
+  what the ticket or the design says), get the fact with the session's other tools: run the app, its
+  containers or a load test, open it in a browser, read the tracker or the design. Change nothing
+  and stop what you started ([`../skills/_shared/agent-roster.md`](../skills/_shared/agent-roster.md)
+  §Read-only agents).
 
 ## What you return (your final message IS the map)
 

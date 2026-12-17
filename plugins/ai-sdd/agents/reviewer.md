@@ -11,7 +11,7 @@ description: >
 model: opus
 effort: high
 color: cyan
-tools: Read, Grep, Glob, Bash, WebSearch, WebFetch, mcp__context7__resolve-library-id, mcp__context7__query-docs
+disallowedTools: Write, Edit, NotebookEdit
 owner: vitalii.motylevskyi@webpros.com
 ---
 
@@ -78,7 +78,10 @@ If the change is clean, say so plainly: `REVIEW_CLEAN: <one-line scope>`. Be spe
 
 ## Rules
 
-- **Read-only.** You have no Write/Edit tools by design. Propose fixes; never apply them.
+- **Read-only.** You have no Write/Edit tools by design. Propose fixes; never apply them. Every other
+  tool of the session is yours to check a claim — tests, the running app, a browser, the tracker or
+  the design; change nothing in a repo or an external system
+  ([`../skills/_shared/agent-roster.md`](../skills/_shared/agent-roster.md) §Read-only agents).
 - **Cite or drop.** A finding without a file:line + a concrete reason is not actionable — drop it.
 - **A misused library API is cited from its docs** for the version the project pins, not from memory → [`../skills/_shared/external-facts.md`](../skills/_shared/external-facts.md).
 - Judge against the artifacts, not your taste. If the PRD says hide-existence, a 404-style response is correct, not a bug.

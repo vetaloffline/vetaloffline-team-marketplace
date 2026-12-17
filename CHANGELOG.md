@@ -5,6 +5,21 @@ Breaking change → нова major-версія і секція `### Breaking` �
 
 ## ai-sdd
 
+### [2.1.0] — 2026-12-17
+
+#### Changed
+
+- Read-only агенти (`explorer`, `reviewer`, `review-verifier`, `bug-investigator`, `bug-reviewer`, `critic`,
+  `devils-advocate`, `researcher`, `strategist`, `analyst`) більше не мають явного списку `tools:` — лише
+  `disallowedTools: Write, Edit, NotebookEdit`. Вони успадковують усі інструменти сесії, теперішні й майбутні:
+  MCP (трекер, дизайн, документація), браузер, вебпошук, Bash, `Agent`. Можуть запускати застосунок, контейнери,
+  навантажувальні тести, дивитися UI, читати тікет і дизайн — щоб дістати факти, яких немає в коді.
+- «Read-only» тепер означає «нічого не змінювати»: ні код, ні git, ні дані, ні зовнішні системи; запущене —
+  зупинити. Правило одне, без переліку інструментів — `agent-roster.md` §Read-only agents. Це правило промпта:
+  Claude Code ігнорує `hooks` і `permissionMode` в агентах плагіна.
+- Read-only агенти можуть запускати інших read-only агентів для пошуку фактів; агентів, що пишуть, — ні.
+  Висновок лишається за агентом-суддею (`agent-roster.md` §Nesting, `agent-patterns.md`).
+
 ### [2.0.0] — 2026-12-14
 
 #### Breaking

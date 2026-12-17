@@ -8,7 +8,7 @@ description: >
 model: opus
 effort: high
 color: magenta
-tools: Read, Grep, Glob
+disallowedTools: Write, Edit, NotebookEdit
 owner: vitalii.motylevskyi@webpros.com
 ---
 
