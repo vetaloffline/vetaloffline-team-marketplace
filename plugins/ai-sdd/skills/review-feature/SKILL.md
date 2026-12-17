@@ -204,19 +204,40 @@ The input picks the mode; no flag is needed:
    - **Below the threshold** → shown **once, as one list** («Doubtful — below <N>/10»), stage-1 ones
      first and marked, each with its file:line, headline and score; one question: «put them all aside
      — recorded in the review, listed in the PR for a human check (Recommended)» / «look at some»
-     (multiSelect over the list). A finding the user picks goes through the three choices below;
+     (multiSelect over the list). A finding the user picks goes through the choices below;
      the rest are recorded under «Below threshold» in the review record (step 7) and do not block
      the verdict. A stage-1 finding put aside here is not dropped: `ship-feature` puts it first in
      the PR's «Check by hand before merge».
    One by one:
    - **Fix now** — becomes a fix task `R…` (step 6); the code is not changed in this skill.
    - **Later** — stage-2 findings only: goes to `<change>/_todo/` per [`../_shared/todo.md`](../_shared/todo.md), not fixed in this change.
-   - **Not an issue** — the reviewer misread; record why.
+   - **Misread** — the reviewer got the code wrong: it does not do what the finding says. Record why;
+     nothing else changes.
+   - **By design** — the code does it on purpose, and nothing written says so yet. Offered only when
+     no AC, contract, invariant, ADR or written rule decides the case (`AC: n/a`); write it down where
+     the next review reads it → §By design below. A finding that cites an AC or a rule the code
+     contradicts is not «By design»: the AC or the rule is wrong, and changing it is a PRD change with
+     its owner.
    In a full review, show the refuted list too: the user may **overrule** a refutation, and the
-   finding then goes through the same three choices. Never ship an unresolved stage-1 (AC / contract /
+   finding then goes through the same choices. Never ship an unresolved stage-1 (AC / contract /
    reachable security) finding. A stage-1 finding is never offered «Later»: when the user wants to put
-   it off, say plainly that it is important, that it blocks the release and why, and offer only «fix
-   now» or «not an issue» with a reason. Removing the requirement is a PRD change with its owner.
+   it off, say plainly that it is important, that it blocks the release and why, and offer only «Fix
+   now», «Misread» or «By design» with a reason. Removing the requirement is a PRD change with its owner.
+
+   **By design — write it where the next review reads it.** The reviewer starts with a clean context
+   and reads the docs, not old review records; a reason kept only in `_review/` brings the same
+   finding back next time. One question picks the place (phrased per
+   [`../_shared/ask-style.md`](../_shared/ask-style.md)), the recommendation by the finding's kind:
+   - **Behaviour the actor observes** (an outcome, an error or authorization result, an edge case) →
+     **«Add AC — <the outcome the code has>»**: written per [`../_shared/ac-gap.md`](../_shared/ac-gap.md)
+     §«Add AC» (`PRD.md §5`, the test plan, a docs commit), with `**Added:** review-feature <date> —
+     by design: <finding headline>`; `sync` moves it to `spec.md`. A test must pin it: when one already
+     asserts the outcome, put it in the test-plan row; else step 6 adds a task with `existing: true`.
+   - **A rule of the code** (a deliberate pattern, duplication, naming, a layering exception) →
+     **«Add a project convention»**: one line — the rule, why, one cited `file:line` — under
+     «By design» in the review record (step 7); `sync` adds it to the project's `architecture.md`
+     §Conventions, which the code-style dimension reads.
+   - **«Only this review»** — the user does not want it written down; record the reason like «Misread».
    **A finding with no AC behind it** (`AC: n/a`) that is about what the actor observes — an edge
    case, an error or authorization outcome no AC decides — is an AC gap
    ([`../_shared/ac-gap.md`](../_shared/ac-gap.md)). On «Fix now», ask once more which outcome the
@@ -232,6 +253,11 @@ The input picks the mode; no flag is needed:
    finding's headline> no longer holds: <how to check>», plus the test that would have caught it,
    written first), `files_hint` (the cited files), and `review: <date>` (which review record raised
    it). Status `todo`. `implement-tasks` runs them like any task — test-first.
+   A «By design» AC with no test gets one `R…` task too: `title` «Pin AC-NN with a test», `acs: [AC-NN]`,
+   `layer: tests`, `existing: true`, `dod` «a test asserts AC-NN and fails when the outcome changes»,
+   `files_hint` (the cited files and where the repo keeps their tests). The code already behaves so:
+   `implement-tasks` writes only the test and expects it green at once
+   ([`../implement-tasks/references/tdd-loop.md`](../implement-tasks/references/tdd-loop.md) §Existing behaviour).
 
 7. **Write the review record + verdict + handoff.**
    Write `<change>/_review/review-<date>.md`: the mode (quick / full, and why — the recommendation
@@ -239,9 +265,11 @@ The input picks the mode; no flag is needed:
    keys, `Skipped:` the rest, each with the recommendation the user overrode, if any), the scope
    (diff stat per repo), per dimension the reviewer's result and the verifier's counts (full), the
    findings with their verdicts and the user's decisions, the refuted list (full), the `R…` tasks
-   created, the «Below threshold» list (each finding with its score, stage and file:line — what
+   created, a **«By design»** section (each item: the finding, the AC added (`AC-NN`) or the
+   convention line with its project, and the pin task when there is one — `sync` reads the convention
+   lines from here), the «Below threshold» list (each finding with its score, stage and file:line — what
    `ship-feature` turns into the PR's «Check by hand before merge»), and the gate result: **`CHANGES REQUESTED`** while any finding was chosen «Fix now» (an
-   `R…` task is open); else **`PASS`** when business logic was reviewed, or
+   `R…` task is open) or a pin task (`existing: true`) is open; else **`PASS`** when business logic was reviewed, or
    **`PASS (partial: skipped <keys>)`** when it was not.
    The record also lists, when security was ticked, which scanners ran per repo (or «not set»).
    Commit the record (with the `_todo/` files of step 5, `.claude/rules/security.md` when step 2a wrote it, and `tasks.json` / `tracker.md` when `R…` tasks were added) on the change's
@@ -271,7 +299,7 @@ The input picks the mode; no flag is needed:
   §5 AC «after» reaches the passing reproduction test + code (the §6-flow link only when `sad.md`
   exists). A foundation change: the skeleton smoke test passes and the conventions match.
 - Every in-scope user story / AC is covered or removed by a PRD change with its owner.
-- Every finding at or above `review_min_confidence` is resolved (fix now / moved to `_todo/` / dismissed-with-reason), no stage-1 finding in `_todo/`; every finding below it was shown to the user in the one «Doubtful» list and is either resolved the same way or recorded under «Below threshold»; every «fix now» is an
+- Every finding at or above `review_min_confidence` is resolved (fix now / moved to `_todo/` / misread with a reason / by design — written as an AC or a project convention, or kept to this review with a reason), no stage-1 finding in `_todo/`; every finding below it was shown to the user in the one «Doubtful» list and is either resolved the same way or recorded under «Below threshold»; every «fix now» is an
   `R…` task in `tasks.json` and `tracker.md`; no stage-1 finding is left unresolved.
 - When security was ticked: the diff was judged against `.claude/rules/security.md` (written from the
   baseline and reported when it was missing), and each repo's `cmd_secrets` / `cmd_audit` ran or the record
@@ -281,7 +309,9 @@ The input picks the mode; no flag is needed:
 
 ## Anti-patterns
 
-- **Asking about every low-confidence finding one by one.** The user learns to click «not an issue»
+- **Keeping «by design» only in the review record.** The next reviewer reads the docs, not old
+  reviews, and raises the same finding again; write it as an AC or a project convention.
+- **Asking about every low-confidence finding one by one.** The user learns to click «misread»
   without reading, and the real finding goes through with the noise; below the threshold is one list.
 - **Dropping a finding because its score is low.** It goes into «Below threshold» and the PR's human
   check — the score decides how it is asked, never whether it exists.

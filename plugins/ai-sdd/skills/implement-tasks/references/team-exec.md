@@ -18,7 +18,7 @@ Spawn each by its plugin-namespaced `subagent_type` — `ai-sdd:test-author`, `a
 
 ## Flow per task
 
-`test-author` (RED) → `implementer` (GREEN+REFACTOR+GATE) → `reviewer` (review). A task advances only when its `deps` are `done`. The lead pulls ready tasks off the DAG and assigns them; up to `max_parallel_agents` run at once.
+`test-author` (RED) → `implementer` (GREEN+REFACTOR+GATE) → `reviewer` (review). A task with `existing: true` goes `test-author` (PIN, `Existing: true` in its body) → the lead's gate, no implementer ([`tdd-loop.md`](./tdd-loop.md) §Existing behaviour). A task advances only when its `deps` are `done`. The lead pulls ready tasks off the DAG and assigns them; up to `max_parallel_agents` run at once.
 
 A teammate whose handover carries `AC_GAP:` does not pick the outcome. The lead holds that task (and its dependents) before the gate, asks the user one question per gap ([`../../_shared/ac-gap.md`](../../_shared/ac-gap.md)) while other lanes go on, writes the answer, and sends the task back to `test-author` when an AC was added.
 

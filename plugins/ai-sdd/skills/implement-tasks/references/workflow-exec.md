@@ -16,7 +16,7 @@ export const meta = {
 }
 
 // tasks + deps are inlined from docs/changes/<id>/tasks/tasks.json by the engine
-const TASKS = /* [{id, title, project, layer, deps, acs, dod, files_hint, staged?}, ...] */;
+const TASKS = /* [{id, title, project, layer, deps, acs, dod, files_hint, staged?, existing?}, ...] */;
 
 // Kahn layers → phases; within a layer, fan out up to the parallel cap.
 // Each task is one independent pipeline: write-test → implement → verify → [review] → commit.
@@ -25,7 +25,8 @@ for (const layer of kahnLayers(TASKS)) {              // computed from deps
   await parallel(layer.map(t => () =>
     pipeline([t],
       () => agent(redPrompt(t),     { phase:'Implement', label:`red:${t.id}`,   schema: RED_VERDICT }),
-      r  => agent(greenPrompt(t,r), { phase:'Implement', label:`green:${t.id}`, schema: GATE_VERDICT }),
+      // existing: true → PIN only: no green stage, verify gates the pinned test (GOOD_green → verify)
+      r  => t.existing ? r : agent(greenPrompt(t,r), { phase:'Implement', label:`green:${t.id}`, schema: GATE_VERDICT }),
       g  => agent(verifyPrompt(t,g),{ phase:'Implement', label:`verify:${t.id}`,schema: GATE_VERDICT }),
       v  => agent(reviewPrompt(t,v),{ phase:'Review',    label:`review:${t.id}`,schema: REVIEW_VERDICT }),
     ).then(res => { if (res?.gate_green) done.add(t.id); return {t, res}; })
@@ -34,7 +35,7 @@ for (const layer of kahnLayers(TASKS)) {              // computed from deps
 ```
 
 - **Every prompt names the directories.** `redPrompt` / `greenPrompt` / `verifyPrompt` / `reviewPrompt` each inline `Checkouts:` (absolute — the change's checkout of the task's owning repo, or the task's per-agent worktree), `Change folder:` (absolute `<change>`) and the work-only-there rule ([`../../_shared/agent-roster.md`](../../_shared/agent-roster.md) §Directories). A workflow `agent()` has no working-directory option, so the prompt is the only way an agent learns where to work.
-- **Schema-validated verdicts.** Each stage returns a structured verdict (`RED_VERDICT { class: GOOD|BAD|false_pass|NON, failing_line, ac_gaps[] }`, `GATE_VERDICT { unit, integration, lint, vet, gate_green, ac_gaps[] }`, `REVIEW_VERDICT { ac_satisfied, issues[] }`) so the orchestrator branches on data, not prose. Every one of these schemas also carries `handover` — the HANDOVER block as a field ([`../../_shared/agent-roster.md`](../../_shared/agent-roster.md) §6) — and the engine reads it by §Reading a handover before it commits the task.
+- **Schema-validated verdicts.** Each stage returns a structured verdict (`RED_VERDICT { class: GOOD|BAD|false_pass|NON|GOOD_green|weak_green|red, failing_line, ac_gaps[] }` — the last three for an `existing: true` task, whose pipeline is red(PIN) → verify with no green stage; `red` drops it and the engine asks the user per [`tdd-loop.md`](./tdd-loop.md) §Existing behaviour, `GATE_VERDICT { unit, integration, lint, vet, gate_green, ac_gaps[] }`, `REVIEW_VERDICT { ac_satisfied, issues[] }`) so the orchestrator branches on data, not prose. Every one of these schemas also carries `handover` — the HANDOVER block as a field ([`../../_shared/agent-roster.md`](../../_shared/agent-roster.md) §6) — and the engine reads it by §Reading a handover before it commits the task.
 - **AC gaps wait for the user.** A workflow cannot ask. A task whose RED or GREEN verdict carries a non-empty `ac_gaps[]` (each `{case, where, why_no_ac, options[]}`) stops before its commit and is returned as `ac_gap`; its dependents wait like on a drop, other branches go on. After the workflow returns, the engine asks one question per gap ([`../../_shared/ac-gap.md`](../../_shared/ac-gap.md)), writes the answers, and runs those tasks again — sequentially or in a new workflow over just them.
 - **Fail drops the subtree.** A stage that throws (or returns `gate_green: false` past retries) drops that task to `null`; the engine removes it from `done`, so every transitively-dependent task is skipped (its deps never complete). Independent branches finish unaffected — this is the workflow's advantage over a team halt.
 - **Parallel cap.** `parallel(...)` respects `max_parallel_agents` (the workflow runtime also caps concurrency); a wide layer queues the overflow.
