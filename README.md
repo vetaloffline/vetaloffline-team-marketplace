@@ -60,6 +60,7 @@ claude plugin marketplace add vetaloffline/vetaloffline-team-marketplace --scope
    claude plugin validate . --strict
    claude plugin validate ./plugins/<назва> --strict
    python3 scripts/check-agents.py          # агенти: поля з документації Claude Code, контракт agent-roster.md
+   python3 scripts/check-skills.py          # скіли: поля SKILL.md з документації, опис влазить у список скілів
    python3 scripts/check-plugin-refs.py     # скіл → агент, посилання між файлами, скрипти хуків
    bash scripts/check-version-bump.sh main  # змінив плагін → підняв version і є запис у CHANGELOG.md
    ```

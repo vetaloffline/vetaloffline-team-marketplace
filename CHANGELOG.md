@@ -5,6 +5,14 @@ Breaking change → нова major-версія і секція `### Breaking` �
 
 ## ai-sdd
 
+### [2.2.2] — 2026-12-17
+
+#### Fixed
+
+- `ship-feature`: опис мав 1748 символів, а Claude Code обрізає description + when_to_use у списку скілів на
+  1536 — кінець опису («Never merges…», «Output…») Claude не бачив. Скорочено без втрати змісту. Знайшов новий
+  лінтер скілів `scripts/check-skills.py` маркетплейсу.
+
 ### [2.2.1] — 2026-12-17
 
 #### Fixed
