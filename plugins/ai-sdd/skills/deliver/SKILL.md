@@ -47,8 +47,10 @@ subagents). It runs only when you call it; the plain steps stay as they are.
 **0. Teams on? Where to start?**
 - Teams are on when `printf %s "${CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS:-}"` prints `1` and the session is
   interactive. Off → say once: «agent teams are off — running the same steps one after another; to run
-  them as a team add `"CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1"` to `env` in `.claude/settings.json`
-  (or `settings.local.json`) and restart» — then run **§Plain run**. If the first named spawn comes back
+  them as a team add `"CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1"` and `"CLAUDE_CODE_ENABLE_TODO_TOOLS": "1"`
+  to `env` in `.claude/settings.json` (or `settings.local.json`) and restart» — then run **§Plain run**.
+  Teams on but `CLAUDE_CODE_ENABLE_TODO_TOOLS` not `1` → the team runs, without the shared task list:
+  say so once with the same fix ([`../implement-tasks/references/team-exec.md`](../implement-tasks/references/team-exec.md) §Setup). If the first named spawn comes back
   as a finished subagent result (`claude -p`), stop spawning and continue with §Plain run from that
   step, saying so.
 - **Resume from disk.** The run starts at the first step not done yet, read from the change:

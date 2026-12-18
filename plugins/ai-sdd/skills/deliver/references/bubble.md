@@ -6,6 +6,15 @@
 > This file adds what `deliver` needs on top: who is in the team, how a dispute runs and ends, and
 > what stays with the lead.
 
+## The task list comes first
+
+Before any teammate is spawned the lead builds the shared task list with all its links, per
+[`../../implement-tasks/references/team-exec.md`](../../implement-tasks/references/team-exec.md)
+§Setup: `<task> · RED → GREEN → REFACTOR → REVIEW` per task, every `deps` edge as a blocked-by link,
+the Task tools loaded first when deferred. An `R…` fix task or a new AC gets its entries and links when
+it appears. The list is what you and the team see as «blocked by»; `tasks/tracker.md` stays the record
+on disk.
+
 ## Who is in it
 
 - **The lead** — the main session. It runs every step's protocol, checks every red, runs every gate,
