@@ -43,6 +43,10 @@ change folder (`change.md`, `tasks/`, `_review/`, `PRD.md`), and the plugin root
 5. **Propose changes** only where the plugin text is the cause: the file, the rule as you would write
    it (one or two sentences), and how to prove it — an eval case idea that is red on today's text.
 
+**Thrash** — the user correcting the agent on the same point twice or more in a row — is a problem in
+its own right under friction: say how many corrections, about what, and whether the skill's text on
+that point is unclear (then the cause is plugin text, with its `file:line`).
+
 Count what you report; never estimate a number you could have counted. A pattern seen once is one
 observation, not a trend — say so.
 
