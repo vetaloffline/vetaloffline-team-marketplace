@@ -52,7 +52,7 @@ subagents). It runs only when you call it; the plain steps stay as they are.
   as a finished subagent result (`claude -p`), stop spawning and continue with §Plain run from that
   step, saying so.
 - **Resume from disk.** The run starts at the first step not done yet, read from the change:
-  open tasks in `tasks/tracker.md` → step 1; all tasks done and no review record after the last code
+  open tasks in `tasks/tracker.md` (not `committed` or `done`) → step 1; all tasks `committed` and no review record after the last code
   commit → step 3; the latest `_review/review-<date>.md` is `CHANGES REQUESTED` with open `R…` tasks →
   step 1 for them; `PASS` → step 4; `status: ready-for-mr` → step 6; `mr:` filled → step 6's checks.
   Print the step you start from and why.

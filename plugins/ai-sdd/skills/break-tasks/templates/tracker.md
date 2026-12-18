@@ -1,7 +1,8 @@
 # Tracker — <id>
 
-> Status of every task in the epic. `implement-tasks` updates `done` as it commits each task.
-> States: `todo` · `in_progress` · `blocked` · `review` · `done`.
+> Status of every task in the epic. States: `todo` · `in_progress` · `blocked` ·
+> `committed (<sha>)` — `implement-tasks` writes it once the task's commit is on the change's branch ·
+> `done (<PR link>)` — `ship-feature` writes it when it opens the pull request that carries the task.
 
 | # | Task | Project | Layer | Owner | Estimate | Blocked by | Status |
 |---|---|---|---|---|---|---|---|

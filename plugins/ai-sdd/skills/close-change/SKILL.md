@@ -106,7 +106,7 @@ report and skip.
 
 ### 5. Tasks, `_todo`, status, backlog
 
-1. **Tasks**: read `tasks/tracker.md` (from the default branch). A task not `done` — especially a fix
+1. **Tasks**: read `tasks/tracker.md` (from the default branch). A task not `done` (still `todo`, `blocked`, or only `committed` — its code never reached a PR) — especially a fix
    task `R…` (review) or `E…` (e2e) — means the PRs were merged with work still open: warn, name the
    task, and ask: keep going (open a new change for it with `/ai-sdd:start-change`) / it was done
    another way (mark it `done` with the reason) / ignore. Do not block the close on it.

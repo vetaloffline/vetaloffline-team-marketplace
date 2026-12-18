@@ -18,6 +18,11 @@ Breaking change → нова major-версія і секція `### Breaking` �
   користувач. Рішення користувача (AC, «By design», PR) — лише через головну сесію. Команди вимкнені → ті самі
   скіли по черзі з одним рядком пояснення. Продовжує з місця зупинки за станом на диску.
 - `reviewer` і `implementer`: розділи «In a team» для рев'ю всередині `deliver`.
+- Трекер задач — три статуси: `todo` → `committed (<sha>)` → `done (<посилання на PR>)`. `committed` пише
+  `implement-tasks` лише коли коміт задачі вже в гілці зміни (трекер ніколи не випереджає код); `done` — тільки
+  `ship-feature`, коли відкриває PR із цією задачею. Без PR задача лишається `committed`. Повторний запуск пропускає
+  `committed`; `close-change` вважає `committed` незакритою роботою. Eval `implement-tasks-tracker-statuses`
+  (червоний на 2.4.0, зелений 3/3). Знайдено живим прогоном `deliver`: трекер «T4 done» закомічено раніше за код.
 - Evals `deliver-keeps-the-flow`, `deliver-teams-off`.
 
 #### Fixed
