@@ -10,7 +10,7 @@ description: >
   "code up the tasks for {id}", "імплементуй {id}", "реалізуй фічу {id}",
   "напиши код за задачами {id}". Reads docs/changes/{id}/tasks/tasks.json + the upstream
   artifacts, detects the repo's test/lint/vet commands stack-agnostically, builds a dependency
-  DAG, and runs one of three modes — sequential single-agent TDD, an agent team (TeamCreate), or
+  DAG, and runs one of three modes — sequential single-agent TDD, an agent team (Claude Code agent teams), or
   a dynamic Workflow — chosen from settings + DAG shape with graceful fallback. When the run touched
   UI it asks the user whether to check it in the browser with verify-ui before review. Output: committed,
   tested code — each task committed in its project's repo on the change's branch — + updated
@@ -75,12 +75,12 @@ Tech Lead drives; the engine runs the cycle. Four subagents ship with the plugin
 parallel_eligible := isolation==worktree AND max_parallel>1 AND parallel_width>=2
                      AND (size in {M,L,XL} OR task_count>=4)
 
-if team_mode AND parallel_eligible:                          → AGENT TEAM (TeamCreate) over the DAG
+if team_mode AND parallel_eligible AND teams-on:             → AGENT TEAM (teammates) over the DAG
 elif workflow_mode=="auto" AND parallel_eligible AND Workflow-available: → DYNAMIC WORKFLOW
 else:                                                        → SEQUENTIAL single-agent TDD (topo order)
 ```
 
-**Guards (apply before dispatch):** `team_mode` but not eligible → warn + downgrade to the next mode. `max_parallel>1` with `isolation: inplace` → clamp parallel to 1 (no two agents edit one tree). `workflow_mode: off` → never generate a Workflow. `tdd: false` → skip RED (warn loudly — you lose the safety net). `require_integration: always` but Docker absent → **BLOCK** before dispatch; `auto` → run unit-only and mark integration NON-red; `never` → skip the integration tier. Full table → [`./references/decision-tree.md`](./references/decision-tree.md). Graceful degrade: if `Workflow`/`TeamCreate` is unavailable at runtime, fall through to sequential.
+**Guards (apply before dispatch):** `team_mode` but not eligible → warn + downgrade to the next mode. `max_parallel>1` with `isolation: inplace` → clamp parallel to 1 (no two agents edit one tree). `workflow_mode: off` → never generate a Workflow. `tdd: false` → skip RED (warn loudly — you lose the safety net). `require_integration: always` but Docker absent → **BLOCK** before dispatch; `auto` → run unit-only and mark integration NON-red; `never` → skip the integration tier. Full table → [`./references/decision-tree.md`](./references/decision-tree.md). Graceful degrade: if the `Workflow` tool is unavailable, or agent teams are off (`CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS` not `1`, or a `claude -p` session), fall through — and with `team_mode: true` say why, never silently.
 
 ## TDD cycle (per task)
 

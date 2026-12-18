@@ -1,6 +1,6 @@
 # Decision tree — picking the execution mode (step 5)
 
-The engine has three modes: **sequential single-agent TDD** (the floor everything degrades to), **agent team** (TeamCreate), and **dynamic Workflow**. The choice is deterministic — no judgement call at runtime.
+The engine has three modes: **sequential single-agent TDD** (the floor everything degrades to), **agent team** (Claude Code agent teams — [`team-exec.md`](./team-exec.md)), and **dynamic Workflow**. The choice is deterministic — no judgement call at runtime.
 
 ## Inputs to the decision
 
@@ -11,7 +11,7 @@ From step 4 (DAG) and step 2 (settings):
 - `longest_chain` — critical-path length (informational; reported in the banner).
 - `size` — the feature `.size` (XS/S/M/L/XL), or M if absent.
 - settings: `team_mode`, `workflow_mode`, `isolation`, `max_parallel_agents`.
-- runtime: is the `Workflow` tool available? is `TeamCreate` available?
+- runtime: is the `Workflow` tool available? are agent teams on (`CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS` is `1` in the session's environment, and the session is interactive — `claude -p` never spawns teammates)?
 
 ## Eligibility
 
@@ -28,7 +28,7 @@ Rationale: parallelism only pays off when there is genuinely concurrent work (`p
 ## Selection
 
 ```
-if team_mode AND parallel_eligible AND TeamCreate-available:
+if team_mode AND parallel_eligible AND teams-on:
     → AGENT TEAM over the DAG            (see team-exec.md)
 elif workflow_mode == "auto" AND parallel_eligible AND Workflow-available:
     → DYNAMIC WORKFLOW                    (see workflow-exec.md)
@@ -46,7 +46,8 @@ else:
 | `max_parallel_agents > 1` and `isolation: inplace` | Clamp parallelism to 1 (two agents must never edit one working tree). Effectively sequential. |
 | `workflow_mode: off` | Never generate a Workflow, regardless of eligibility. |
 | `Workflow` tool not available at runtime | Skip the workflow branch; fall through to team (if eligible) or sequential. Graceful degrade — never error. |
-| `TeamCreate` not available at runtime | Skip the team branch; fall through to workflow or sequential. |
+| `team_mode: true` but teams are off (`CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS` not `1`) | Warn once («agent teams are off: set `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` in the `env` block of `.claude/settings.json` and restart») and fall through to workflow or sequential. Never silently. |
+| The first teammate spawn returns a finished subagent result (a `claude -p` run) | Keep that result, spawn no more, continue in workflow or sequential; say so. |
 | `tdd: false` | Skip the RED step in every mode and warn loudly (you lose the safety net). |
 | `require_integration: always` and Docker unreachable | **BLOCK** before dispatch — do not start work that can't satisfy its own gate. |
 | `require_integration: auto` and Docker unreachable | Proceed; the integration tier is marked NON-red per task (not counted as pass or fail). |
