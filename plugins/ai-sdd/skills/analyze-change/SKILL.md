@@ -85,7 +85,7 @@ It reads; it does not fix. The plugin changes it proposes are for you to decide.
 |---|---|
 | **Flow** | the steps in their order; a gate skipped or run late; a commit not made by the lead; the tracker written before the code; a DoD not checked; the final review not done by a fresh reviewer |
 | **Team** (when there was one) | the shared task list and its blocked-by links; teammates talking directly or only through the lead; a dispute and its message count; idle teammates; teammates not shut down |
-| **Friction for the user** | questions asked twice, unclear or avoidable; the user correcting, interrupting or repeating themselves; permission prompts and hook blocks |
+| **Friction for the user** | questions asked twice, unclear or avoidable; **thrash** — the user correcting the agent on the same point twice or more in a row (count the corrections, cite each): the skill's text there is a suspect, and a fresh start (`/clear`, `/rewind` to before the first wrong turn) would have helped more than another correction; the user interrupting or repeating themselves; permission prompts and hook blocks |
 | **Errors** | tool failures, wrong paths or directories, retries of the same command, a fallback that was not announced |
 | **Waste** | duplicated work, long waits, the biggest token or time spenders, agents that produced nothing used |
 | **Security** | a secret value in a transcript, a secrets file opened |

@@ -79,11 +79,25 @@ flow the request takes.
    features' `architecture.md`, then the code. Each hop: ✓ (behaves as promised) or ✗ (first wrong
    output), with `file:line`. The first ✗ is where it breaks, not necessarily where the symptom shows.
 3. **Cause, with evidence** — at least one of: an isolating reproduction step, a log line,
-   `file:line`, the commit that introduced it (`git log -S`, `git log -L`, `git bisect` on a test you
-   can run locally without touching the working tree — use a temp worktree under the temp directory
-   and remove it). Class: **regression** (name the commit / the `history.md` row), **imprecise AC**
+   `file:line`, the commit that introduced it (`git log -S`, `git log -L`, or `git bisect run` — below). Class: **regression** (name the commit / the `history.md` row), **imprecise AC**
    (quote the `spec.md` AC and the two readings), **gap** (no AC covers the case). A cause you could
    not prove is labelled `HYPOTHESIS` with what would prove it.
+   **«It worked before» — find the commit with `git bisect run`.** When a known-good point exists (a
+   release tag, a date, a commit the user names) and the bug reproduces with a command:
+   - Write the reproduce script in the temp directory, not in the repo: it runs the reproduction and
+     exits `0` when the bug is absent, `1` when it is there, `125` when this revision cannot be tested
+     (it does not build, a dependency is missing, the entry point moved) — a crash is `125`, never `1`,
+     or it names a false culprit.
+   - Bisect in a throwaway local clone, never in the change's checkout and never with
+     `git worktree add` in the repo (the directory rule in your prompt forbids it):
+     `git clone --quiet --shared <repo> <tmp>/bisect`, then in it check both ends first — the script
+     exits `0` at the good point and `1` at `HEAD`; if not, the «it worked before» claim is wrong and
+     goes into your report as such.
+   - `git -C <tmp>/bisect bisect start <bad> <good> && git -C <tmp>/bisect bisect run <tmp>/reproduce.sh`;
+     then confirm the culprit — the script exits `0` on its parent and `1` on it — `git bisect reset`,
+     and delete `<tmp>/bisect`.
+   - Report the culprit's hash and subject, the script and the bisect log's step count; the class is
+     **regression** with that commit as its evidence.
 4. **Blast radius** — search every call site of the broken code and every sibling path that follows
    the same pattern (the other client, the other endpoint, the copy-pasted handler). For each:
    affected yes / no / unknown, with `file:line` and why. This is what keeps a fix from closing one

@@ -63,6 +63,12 @@ caveats / unsound) in one sentence.
 
 Cite or drop: a finding without `file:line` or a command output is not reported.
 
+## A regression pinned by `git bisect run`
+
+Re-run the investigator's reproduce script on the culprit and on its parent (in your own throwaway
+clone, `git clone --shared`): `1` on the culprit and `0` on the parent, or the culprit is a finding.
+A script that reports a crash as `1` instead of `125` is a finding.
+
 ## A bug that does not show every time
 
 When the investigator reports a rate (`k/N`), re-run its reproduction the same N times yourself. A
