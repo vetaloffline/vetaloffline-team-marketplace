@@ -47,6 +47,7 @@ else:
 | `workflow_mode: off` | Never generate a Workflow, regardless of eligibility. |
 | `Workflow` tool not available at runtime | Skip the workflow branch; fall through to team (if eligible) or sequential. Graceful degrade — never error. |
 | `team_mode: true` but teams are off (`CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS` not `1`) | Warn once («agent teams are off: set `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` in the `env` block of `.claude/settings.json` and restart») and fall through to workflow or sequential. Never silently. |
+| Teams on but `CLAUDE_CODE_ENABLE_TODO_TOOLS` not `1` (no `TaskCreate` / `TaskUpdate` in the session) | The team still runs; warn once («the shared task list needs `CLAUDE_CODE_ENABLE_TODO_TOOLS=1` next to the teams flag — restart to get it») and keep the list in `tasks/tracker.md` ([`team-exec.md`](./team-exec.md) §Setup). |
 | The first teammate spawn returns a finished subagent result (a `claude -p` run) | Keep that result, spawn no more, continue in workflow or sequential; say so. |
 | `tdd: false` | Skip the RED step in every mode and warn loudly (you lose the safety net). |
 | `require_integration: always` and Docker unreachable | **BLOCK** before dispatch — do not start work that can't satisfy its own gate. |

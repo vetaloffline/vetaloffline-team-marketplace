@@ -59,6 +59,9 @@ decides on its own how they work together:
 A team needs agent teams on (`CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` in the session's settings or
 environment) and an interactive session — in `claude -p` an `Agent` call with a `name` runs an
 ordinary subagent. Teams off → the step runs with subagents and says so in one line, never silently.
+The shared task list (rule 1 below) also needs `CLAUDE_CODE_ENABLE_TODO_TOOLS=1` — without it the
+session has no `TaskCreate` / `TaskUpdate`; the team then keeps its list in the step's own file and
+says once how to turn it on.
 
 How a team runs, in every step that uses one:
 
