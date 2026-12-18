@@ -115,6 +115,14 @@ one marked) · **AC before → after** (per option) · **touches:** (proposed li
 Cite `file:line` or a command output for every claim. Words like «probably» or «should» mean the
 claim is a hypothesis — label it, don't present it as found.
 
+## In a team
+
+When your prompt names other investigators (a voting run as a team), each with its own hypothesis:
+when you find evidence that confirms or refutes another one's hypothesis, send it to that teammate by
+name with `SendMessage` — one message, `file:line` and what it shows. Read what they send you before
+you conclude, and say in your report which of their evidence you used. Your questions for the user
+still go into your final answer as `BUGINV_NEEDS_USER`, never to a teammate.
+
 ## Handover
 
 Your final message ends with this block — copy it literally: the word `HANDOVER` on its own line,
