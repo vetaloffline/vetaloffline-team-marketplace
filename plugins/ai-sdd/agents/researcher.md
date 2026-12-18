@@ -77,4 +77,8 @@ dispatch gives a schema, the block goes into its `handover` field instead.
 When a pattern — fan-out, voting, an evaluator — would likely give a better result than your one
 pass, say so in `next:` with the reason in a few words; you do not ask the user
 ([`../skills/_shared/agent-patterns.md`](../skills/_shared/agent-patterns.md) §Agents do not ask).
-Rules and the confidence scale: [`../skills/_shared/agent-roster.md`](../skills/_shared/agent-roster.md) §6–8.
+**Secrets.** Never open a secrets file (`.env*`, `*.pem`, `*.key`, credentials) and never print a secret's
+value — not in a command, its output or your report. Name the setting and where it is read instead
+(`PAYMENT_API_KEY`, set in `.env`); a value you need for a local run comes from the prompt or the
+project's example config ([`../skills/_shared/agent-roster.md`](../skills/_shared/agent-roster.md) §9).
+Rules and the confidence scale: [`../skills/_shared/agent-roster.md`](../skills/_shared/agent-roster.md) §6–9.

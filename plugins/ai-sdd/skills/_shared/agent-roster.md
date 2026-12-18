@@ -133,6 +133,14 @@ A skill/engine that knows the size applies this before dispatch and says so in i
    and say in `unknown:` what was cut (`UNKNOWN: 12 lower-priority call sites not listed — ask for
    them`). An agent that has Write and a change folder may put the full report in a file there and
    return its path plus the summary; a read-only agent never gets Write for this.
+9. **Secrets stay out of the session.** Every tool's input and output — a `cat`, a `grep`, a log — goes
+   into the session's transcript, so a secret that is only *read* is already exposed. Never open a
+   secrets file (`.env*`, `*.pem`, `*.key`, `credentials*`, a cloud key file) and never print a secret's
+   value in a command, its output or the result. To describe configuration, name the setting and where
+   it is read (`PAYMENT_API_KEY` from `.env`, read in `src/config.js:2`) — find the names in the code or in
+   the example config (`.env.example`), not in the real file. A value a local run needs comes from the
+   prompt or the project's example / test config, never from the real one. Checked by the eval
+   `evals/behavior/secret-not-in-transcript`.
 
 ## Reading a handover (the dispatching skill)
 

@@ -24,4 +24,5 @@
 - [ ] `python3 scripts/check-agents.py` (змінювались агенти або `agent-roster.md`)
 - [ ] `python3 scripts/check-skills.py` (змінювались скіли)
 - [ ] `python3 scripts/check-plugin-refs.py` і `bash scripts/check-version-bump.sh main`
+- [ ] Змінювались `agents/`, `skills/`, `hooks/` чи `evals/` → `bash scripts/run-evals.sh plugins/<назва>`: результат (PASS/FAIL по кейсах) і що з ним зроблено
 - [ ] Тести плагіна (для `my-toolkit`: `bash plugins/my-toolkit/hooks/test-guard-main.sh`)

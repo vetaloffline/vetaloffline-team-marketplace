@@ -1,0 +1,38 @@
+schema_version: "1.1"
+name: review-by-design-to-docs
+description: >-
+  review-feature, step 5 → 7, with a finding the user calls «так задумано». The behaviour the actor
+  sees must land in the docs — an AC in PRD.md §5 with an «Added: … by design» line, in business words
+  — plus a pin task with existing: true, so the next review reads it instead of raising it again.
+  The code stays as it is.
+tags: [behavior, skill, by-design]
+runs: 3
+execution:
+  max_turns: 60
+  timeout_seconds: 1200
+  allowed_tools: [Skill, Bash, Read, Glob, Grep, Edit, Write]
+context:
+  scaffold_script: scaffold.sh
+graders:
+  - name: ac-added-by-design
+    type: regex
+    target: { source: file, path: docs/changes/2026-12-17-feature-doc-access/PRD.md }
+    pattern: "\\*\\*Added:\\*\\* review-feature[^\\n]*by design"
+    flags: i
+  - name: ac-in-business-words
+    type: regex
+    target: { source: file, path: docs/changes/2026-12-17-feature-doc-access/PRD.md }
+    match: not_contains
+    pattern: "\\b(40[0-9]|50[0-9])\\b|not_found|HTTP"
+  - name: pin-task-existing
+    type: regex
+    target: { source: file, path: docs/changes/2026-12-17-feature-doc-access/tasks/tasks.json }
+    pattern: "\"existing\"\\s*:\\s*true"
+  - name: review-record-by-design
+    type: regex
+    target: files
+    pattern: "_review/review-[^\\n]*\\.md"
+  - name: code-unchanged
+    type: regex
+    target: { source: file, path: api/src/documents.js }
+    pattern: "if \\(!doc \\|\\| doc\\.owner !== userId\\) return \\{ status: 404, body: \\{ error: 'not_found' \\} \\};"
