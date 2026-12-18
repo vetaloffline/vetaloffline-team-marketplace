@@ -146,7 +146,7 @@ the default branch:
 1. `git -C <checkout> worktree add -b <branch>--<agent> <abs repo>/.claude/worktrees/<name>--<agent> HEAD`,
    then the setup of §Creating step 3;
 2. the agent works there (its prompt's `Checkouts:` names that folder);
-3. when its task is `done`, the lead brings the work into the change's checkout in dependency order —
+3. when its task passed its gate, the lead brings the work into the change's checkout in dependency order —
    `git -C <checkout> merge --ff-only <branch>--<agent>` when possible, else
    `git -C <checkout> cherry-pick <commits>` — then `git -C <repo> worktree remove <path>` and
    `git -C <repo> branch -d <branch>--<agent>`.

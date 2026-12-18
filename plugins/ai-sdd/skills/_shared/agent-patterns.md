@@ -21,6 +21,7 @@ background for that check.
 | `architecture-design` | 6, in the decision's question | ≥2 viable options and hard to reverse | evaluator: `devils-advocate` Mode B on the options — asked, once per run |
 | `implement-tasks` | 7, with the banner | a task touches a migration, auth, money or locking | evaluator: a task-scoped `reviewer` before the gate — asked |
 | `implement-tasks` | 5, the decision tree | `team_mode: true` and ≥2 lanes of tasks run at once | a team: its teammates ask each other and agree on what their tasks share — §A team or subagents |
+| `deliver` | the whole run | the user called it | a team for steps 1–2 (implementers, testers, in-loop reviewers talk directly, ≤10 messages per dispute); the final review by a fresh subagent — [`../deliver/SKILL.md`](../deliver/SKILL.md) |
 | `implement-tasks` escalation | step 2 of the ladder | still red on the stronger model | voting: two implementers in separate worktrees — asked |
 | `map-architecture` | 3 | a project too big for one scan | fan-out: one explorer per area — done, one line said |
 | every agent | its HANDOVER | it sees a pattern would help | written in `next:`; never asked |

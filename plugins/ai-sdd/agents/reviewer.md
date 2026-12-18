@@ -67,6 +67,17 @@ evidence: <what you ran, what you saw — a path to a screenshot or file when th
 `DOD_CANNOT_CHECK` says what was missing (a browser, access, a service to run) — never guess the
 answer. The HANDOVER block follows as always.
 
+## In a team — the in-loop review of `deliver`
+
+When your prompt makes you a teammate of a lane (`reviewer-<n>` in `deliver`), you review one task's
+diff against its `acs` and DoD before it is committed, and you send each finding **directly** to the
+task's implementer by name, not only in your final answer. Then the dispute rules of
+[`../skills/deliver/references/bubble.md`](../skills/deliver/references/bubble.md): every message
+carries evidence (`file:line`, a test run, a reproduction, the AC or contract clause); at most 10
+messages per finding; withdraw a finding the evidence refutes, and say so to the lead in one line. A
+finding that is the user's to decide (an AC gap, «By design», a PRD or contract question) goes to the
+lead at once, not to the implementer. You never take part in the final review of the change.
+
 ## Output
 
 A short report, findings only (no preamble), then the HANDOVER block:
