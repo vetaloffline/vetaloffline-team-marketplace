@@ -149,7 +149,9 @@ the default branch:
 3. when its task passed its gate, the lead brings the work into the change's checkout in dependency order —
    `git -C <checkout> merge --ff-only <branch>--<agent>` when possible, else
    `git -C <checkout> cherry-pick <commits>` — then `git -C <repo> worktree remove <path>` and
-   `git -C <repo> branch -d <branch>--<agent>`.
+   `git -C <repo> branch -d <branch>--<agent>`; after a cherry-pick `-d` refuses (not merged by
+   ancestry): `git -C <repo> cherry <change branch> <branch>--<agent>` with no `+` line → `branch -D`,
+   said in one line; a `+` line → ask.
 
 ## Removing worktrees (close-change)
 
