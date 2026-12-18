@@ -17,9 +17,10 @@ background for that check.
 
 | Skill / agent | Step | Signs | Offer |
 |---|---|---|---|
-| `fix` | 1, in the same question batch | ≥2 plausible causes · chain across ≥2 projects · several discrepancies to explain | voting (one investigator per hypothesis) or fan-out (explorers first) — asked |
+| `fix` | 1, in the same question batch | ≥2 plausible causes · chain across ≥2 projects · several discrepancies to explain | voting (one investigator per hypothesis — as a team when teams are on, §A team or subagents) or fan-out (explorers first) — asked |
 | `architecture-design` | 6, in the decision's question | ≥2 viable options and hard to reverse | evaluator: `devils-advocate` Mode B on the options — asked, once per run |
 | `implement-tasks` | 7, with the banner | a task touches a migration, auth, money or locking | evaluator: a task-scoped `reviewer` before the gate — asked |
+| `implement-tasks` | 5, the decision tree | `team_mode: true` and ≥2 lanes of tasks run at once | a team: its teammates ask each other and agree on what their tasks share — §A team or subagents |
 | `implement-tasks` escalation | step 2 of the ladder | still red on the stronger model | voting: two implementers in separate worktrees — asked |
 | `map-architecture` | 3 | a project too big for one scan | fan-out: one explorer per area — done, one line said |
 | every agent | its HANDOVER | it sees a pattern would help | written in `next:`; never asked |
@@ -34,6 +35,7 @@ background for that check.
 | **Routing** | classify the input first, then send it down the matching path or to the matching model | mixed input: some items need deep work, most need a quick look | cheap model for mechanical tasks, strong model for the hard one | one cheap classification |
 | **Prompt-chaining** | fixed steps, each one reads the previous one's output, with a check between | a long analysis that drifts when done in one go: collect → filter → conclude | plan → change → verify, with a gate between steps | sequential, no extra agents |
 | **Evaluator** | a second agent in a clean context tries to refute or break the first one's result | a conclusion that will be hard to undo (a cause, an ADR) | a risky change before its gate: migration, auth, money, locking, a race | one judgment agent |
+| **Team** | the step's agents work side by side and message each other directly while they work ([agent teams](https://code.claude.com/docs/en/agent-teams)) | hypotheses that should refute each other with evidence, not only in the merge | parallel tasks that must agree on what they share (an interface, a format, a name) | each teammate is a full session — several times the tokens of a subagent |
 
 The plugin already uses several of these on its own: fan-out and orchestrator-workers in
 `implement-tasks` (DAG → parallel tasks), `review-feature` (one reviewer per dimension),
@@ -42,6 +44,35 @@ The plugin already uses several of these on its own: fan-out and orchestrator-wo
 routing in the size, the depth dial and the implement decision tree; the evaluator in `critic`,
 `review-verifier`, `bug-reviewer` and `devils-advocate`. Where a skill already runs a pattern, it
 does not ask again. The reminder is for the places it does not.
+
+## A team or subagents — decided per step
+
+The pipeline's steps and their order never change for this. Each step that runs several agents
+decides on its own how they work together:
+
+- **A team** when the step's agents need to talk to each other while they work — refute each other's
+  conclusions, agree on something they share (an interface, a format, a name), split one list of work.
+- **Subagents** when each agent does its own part and reports back — a chain where one hands its
+  result to the next, an independent search, a verdict that must stay independent.
+
+A team needs agent teams on (`CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` in the session's settings or
+environment) and an interactive session — in `claude -p` an `Agent` call with a `name` runs an
+ordinary subagent. Teams off → the step runs with subagents and says so in one line, never silently.
+
+How a team runs, in every step that uses one:
+
+1. The session is the lead. It adds each teammate with the `Agent` tool and a `name` (plus the
+   step's `subagent_type`); the teammate's prompt names the other teammates and what each one does.
+2. Teammates message each other by name for questions, evidence and agreements, and tell the lead in
+   one line what they agreed. Anything that changes the step's result goes through the lead: a
+   hand-off in a fixed order, a gate, a commit, a write to an artifact, a question for the user.
+3. A teammate's final answer reaches the lead when it goes idle; the lead reads its HANDOVER as for
+   any agent ([`agent-roster.md`](./agent-roster.md) §Reading a handover).
+4. At the end of the step the lead asks every teammate to shut down (`SendMessage` by name) and
+   waits for each — teammates never stop on their own.
+
+A team counts as «costs more» in §What to do with the thought: offered, not taken silently —
+except where the user already chose it in settings (`implement-tasks`' `team_mode`).
 
 ## What to do with the thought
 

@@ -70,7 +70,27 @@ Run, per the detected commands + settings:
 
 The gate runs in the change's checkout of the task's owning repo (`cd <checkout> && <command>`) with that repo's commands; it must be clean.
 
-Any hard-gate failure (unit red, or integration red when it ran, or lint/vet errors) → the task is not done. Fix, or escalate (see [`escalation.md`](./escalation.md)).
+### The task's DoD — checked by the means it needs
+
+The commands above are the floor, not the finish. The task is done when its `dod` holds, checked
+with evidence by whatever means that DoD needs:
+
+- **The gate already proves it** — the DoD is «these tests pass», «the migration applies and
+  reverts» (proved in RED → GREEN) → nothing more to check.
+- **It names an outcome the tests do not show** — how a page looks or behaves, a generated file,
+  image or video, a running service's answer, a number from a load run, a design matched → a
+  **DoD check**: an `ai-sdd:reviewer` with `DoD check: <task id>` in its prompt, never the agent
+  that wrote the code. It gets the task, its `dod`, its `acs` and the checkout; it chooses how to
+  see the result — run the app, open it in a browser, open the produced file, play the video, call
+  the service, whatever tools the session has — and returns `DOD_MET`, `DOD_NOT_MET` or
+  `DOD_CANNOT_CHECK` with what it ran and what it saw.
+
+`DOD_NOT_MET` → the task is not done: back to `ai-sdd:implementer` with the finding, like a red gate
+(then [`escalation.md`](./escalation.md)). `DOD_CANNOT_CHECK` (no browser, no access, nothing to run
+it on) → ask the user: check it yourself and tell me / give me the access / accept it unchecked with
+a reason (written into `tasks/tracker.md`). Never commit a task as done on an unchecked DoD.
+
+Any hard-gate failure (unit red, or integration red when it ran, or lint/vet errors, or `DOD_NOT_MET`) → the task is not done. Fix, or escalate (see [`escalation.md`](./escalation.md)).
 
 ## COMMIT — task-scoped, traceable
 

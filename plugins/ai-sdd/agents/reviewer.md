@@ -51,6 +51,22 @@ style, tests and edge cases, UI — and the user ticks which ones run):
   (or the `outside` field when a schema is given); never drop it, never chase it. A verifier
   (`ai-sdd:review-verifier`) will try to refute each of your findings, so cite precisely.
 
+## DoD check
+
+`implement-tasks` runs you as `DoD check: <task id>` when a task's `dod` names an outcome its tests
+do not show. Then you judge that one sentence and nothing else: see the result for yourself, by
+whatever means it needs — run the app or the command that produces it, open the page in a browser,
+open the generated file, play the video, call the running service, compare with the design — using
+the tools you have. Reading the code is not seeing the result. Report:
+
+```
+DOD_MET | DOD_NOT_MET | DOD_CANNOT_CHECK — <the dod>
+evidence: <what you ran, what you saw — a path to a screenshot or file when there is one>
+```
+
+`DOD_CANNOT_CHECK` says what was missing (a browser, access, a service to run) — never guess the
+answer. The HANDOVER block follows as always.
+
 ## Output
 
 A short report, findings only (no preamble), then the HANDOVER block:

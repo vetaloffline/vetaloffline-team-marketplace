@@ -1,6 +1,6 @@
 {
   "name": "ai-sdd",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "description": "Spec-driven development pipeline for Claude Code: every task gets a change folder in docs/changes/ (passport, PRD, architecture + ADR, sequences, data model, API contract, tasks, test plan, TDD implementation, review), and docs/system/ keeps the living description of the product.",
   "author": {
     "name": "Vitaliy",
