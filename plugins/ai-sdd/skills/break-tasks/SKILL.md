@@ -60,7 +60,7 @@ Tech Lead.
 4c. **Bug: reproduction first.** For `type: bug` the first task (`T1`, `layer: tests`) writes the test that reproduces the bug (Reproduction + AC «before» from the bug PRD) and must fail for the reported reason; every fix task depends on it.
 5. **Atomic check.** Each task ≤1 working day. More → split. A change >~500 LOC is a smell that the task is too wide.
 6. **Dependency graph.** For each task, `deps: [...]`. Identify parallel branches (e.g. the migration and a pure-domain task can start together). This graph IS the DAG `implement-tasks` will topologically sort into phases.
-7. **Per-task DoD.** Each task is testable: «unit tests for the new validation pass», «migration applies and reverts cleanly», «handler returns the PRD'd outcome for AC-03». No subjective «done when I say so». **API generated from code** (the project's API mode is `annotations` or `generated`, per `api-sync-report.md`): every `ports` task that adds or changes an operation also carries «`<generate command>` output matches the draft in `<change>/contracts/[<project>/]openapi.yaml` for <operations>» — the annotations are written with the handler, and the generated contract is the proof.
+7. **Per-task DoD.** Each task is checkable — by a test, or by a stated look at the result when tests cannot show it («out/preview.mp4 plays 5 s with no black frames», «the form fits a 375 px screen»): «unit tests for the new validation pass», «migration applies and reverts cleanly», «handler returns the PRD'd outcome for AC-03». No subjective «done when I say so». **API generated from code** (the project's API mode is `annotations` or `generated`, per `api-sync-report.md`): every `ports` task that adds or changes an operation also carries «`<generate command>` output matches the draft in `<change>/contracts/[<project>/]openapi.yaml` for <operations>» — the annotations are written with the handler, and the generated contract is the proof.
 8. **AC refs + files hint.** Each task lists the `acs` it satisfies (PRD §5 IDs) and a `files_hint` — the directories/files it will touch. `files_hint` lets `implement-tasks` serialize tasks whose file sets overlap, and `layer: migration` is always serialized (ordered migration sequence); `layer: ui` is **not** auto-serialized — UI tasks parallelize unless their `files_hint` overlaps. A migration task's `files_hint` names the project repo's **live** migrations directory (where `implement-tasks` writes the promoted file); its `staged` field lists the staged files `<change>/migrations/[<project>/]<NN>_*` it promotes.
 9. **Estimate + owner.** S/M/L or hours; a named owner (or `<TBD lead>`). Adapt to the team's sizing if any (S = 2h, M = half-day, L = day, otherwise split).
 10. **Emit `tasks.json`** (step contract below) — the same model the markdown reflects, in machine form, at `<change>/tasks/tasks.json`.
@@ -81,7 +81,7 @@ Tech Lead.
       "layer": "migration|domain|infra|app|ports|ui|tests|wiring|docs",
       "deps": ["T0"],
       "acs": ["AC-01", "AC-02"],
-      "dod": "one testable sentence",
+      "dod": "one checkable sentence",
       "files_hint": ["path/or/dir/the/task/touches"],
       "staged": ["docs/changes/<id>/migrations/<NN>_create_x.up.sql"],  // layer: migration only
       "existing": true   // optional: the code already does what the acs say; the task only pins it with a test

@@ -30,11 +30,12 @@ component only when no existing primitive fits. Keep it within one layer where p
 
 ## Definition of Done
 
-<!-- instruction: testable bullets. e.g.: -->
+<!-- instruction: checkable bullets — a test, or a stated look at the result when tests cannot show it. e.g.: -->
 - [ ] <unit/integration test for this task passes>
 - [ ] <staged migration is promoted to live `migrations/`, then applies and reverts cleanly> (migration tasks)
 - [ ] <handler returns the PRD'd outcome for AC-01> (ports tasks)
 - [ ] <component renders + the visual-regression / component test passes> (ui tasks)
+- [ ] <the rendered out/preview.mp4 plays 5 s with no black frames> (a result tests cannot show — checked by looking at it)
 - [ ] lint + vet clean
 
 ## Notes

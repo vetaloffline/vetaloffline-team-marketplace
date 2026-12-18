@@ -24,7 +24,7 @@
       "name": "ai-sdd",
       "source": "./plugins/ai-sdd",
       "description": "Spec-driven конвеєр розробки: кожна задача — папка зміни в docs/changes/ (паспорт, PRD, архітектура й ADR, послідовності, модель даних, API-контракт, задачі, тест-план, TDD, рев'ю), docs/system/ — живий опис продукту; користувацька інструкція з живого застосунку зі скрінами й відео",
-      "version": "2.3.1",
+      "version": "2.4.0",
       "category": "development",
       "tags": [
         "sdd",
