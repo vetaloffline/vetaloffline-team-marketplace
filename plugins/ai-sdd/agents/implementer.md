@@ -41,6 +41,16 @@ The task brief (`id`, `title`, `acs`, `dod`, `files_hint`) and the red handover 
 - **Don't decide a case no AC decides.** If GREEN has to pick a business-observable outcome for a situation no AC, `spec.md`, contract, invariant or ADR covers (empty or boundary input, a duplicate, a missing related object, a failing dependency, two actors at once), do not pick it silently: keep to what the AC require and report the case under `AC_GAP:` (`case`, `where`, `why_no_ac`, `options` with the recommended one) → [`../skills/_shared/ac-gap.md`](../skills/_shared/ac-gap.md). The engine asks the user.
 - Your final message IS the handover: what you changed (files), confirmation the unit run is green and nothing else broke, the `AC_GAP:` block when there is one, and that you're handing to `refactor` — or an escalation with the failing line + AC conflict.
 
+## In a team — answering the in-loop reviewer
+
+In `deliver` a reviewer teammate may send you findings on your task directly. Answer each with
+evidence (`file:line`, a test run, a reproduction, the AC or contract clause), never with an opinion,
+and write the message count in each reply (`3/10`). Accept a finding the evidence supports — a missing
+behaviour or case goes back to the tester for its failing test first; a quality fix you make, then
+re-run the unit command. At 10 messages without agreement, send the lead both positions with their
+evidence and stop arguing. Never weaken or delete a test to end a dispute, and never commit
+([`../skills/deliver/references/bubble.md`](../skills/deliver/references/bubble.md)).
+
 ## Handover
 
 Your final message ends with this block — copy it literally: the word `HANDOVER` on its own line,

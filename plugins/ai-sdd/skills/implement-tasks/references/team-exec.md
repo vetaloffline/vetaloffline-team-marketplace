@@ -37,7 +37,7 @@ Tasks in different lanes with satisfied deps run in parallel; tasks in the same 
 
 ## Commits
 
-The lead **serializes commits in dependency order** regardless of when the work finished. The agent commits its task in its own worktree (on `<branch>--<agent>`, with the `SDLC-Change`/`SDLC-Task`/`SDLC-AC` trailers — [`tdd-loop.md`](./tdd-loop.md)); for a `done` task the lead brings that commit into the change's checkout — `git -C <checkout> merge --ff-only <branch>--<agent>` when it is a fast-forward, else `git -C <checkout> cherry-pick <commit>` — one commit per task, a task never spans repos, with the tracker update in the docs repo's checkout. A conflict → stop that lane and ask; never resolve it by dropping either side. The history is linear and bisectable even though the work was concurrent.
+The lead **serializes commits in dependency order** regardless of when the work finished. Teammates never commit. After the task's gate (and DoD) the lead commits it in the agent's worktree (`git -C <agent worktree>`, on `<branch>--<agent>`, with the `SDLC-Change`/`SDLC-Task`/`SDLC-AC` trailers — [`tdd-loop.md`](./tdd-loop.md) §COMMIT: GATE + COMMIT are the engine's); for a `done` task the lead brings that commit into the change's checkout — `git -C <checkout> merge --ff-only <branch>--<agent>` when it is a fast-forward, else `git -C <checkout> cherry-pick <commit>` — one commit per task, a task never spans repos, with the tracker update in the docs repo's checkout. A conflict → stop that lane and ask; never resolve it by dropping either side. The history is linear and bisectable even though the work was concurrent.
 
 ## Don't over-orchestrate
 

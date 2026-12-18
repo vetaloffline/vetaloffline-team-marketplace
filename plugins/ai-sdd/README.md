@@ -39,6 +39,7 @@ always-current description of how the product works.
 | Skill | `plan-tests` | Writes the test plan |
 | Skill | `implement-tasks` | Implements the tasks test-first |
 | Skill | `verify-ui` | Checks the UI in a browser |
+| Skill | `deliver` | Takes a planned change from its tasks to a reviewed PR in one run: the usual steps in order with all their gates, as an agent team whose members argue with evidence (≤10 messages per dispute), the final review by a fresh reviewer; teams off → the same skills one after another |
 | Skill | `review-feature` | Reviews the change, quick or full, or a pull request by link; the security dimension follows the project's `.claude/rules/security.md` (written from a baseline on first use) and runs its scanners |
 | Skill | `e2e` | Writes the end-to-end scenarios after review |
 | Skill | `sync` | Moves the living docs into `docs/system/` |
