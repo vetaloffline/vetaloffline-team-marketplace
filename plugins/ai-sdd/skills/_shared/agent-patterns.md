@@ -23,6 +23,7 @@ background for that check.
 | `implement-tasks` | 5, the decision tree | `team_mode: true` and ≥2 lanes of tasks run at once | a team: its teammates ask each other and agree on what their tasks share — §A team or subagents |
 | `deliver` | the whole run | the user called it | a team for steps 1–2 (implementers, testers, in-loop reviewers talk directly, ≤10 messages per dispute); the final review by a fresh subagent — [`../deliver/SKILL.md`](../deliver/SKILL.md) |
 | `implement-tasks` escalation | step 2 of the ladder | still red on the stronger model | voting: two implementers in separate worktrees — asked |
+| `analyze-change` | 2 | always | fan-out: one `explorer` per session of the change, then `run-analyst` — done, one line said |
 | `map-architecture` | 3 | a project too big for one scan | fan-out: one explorer per area — done, one line said |
 | every agent | its HANDOVER | it sees a pattern would help | written in `next:`; never asked |
 
