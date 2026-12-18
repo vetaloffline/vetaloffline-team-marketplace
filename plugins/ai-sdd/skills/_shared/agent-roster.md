@@ -25,6 +25,7 @@ Model is chosen by the **kind of work**, not by taste — judgment gets the stro
 | `researcher` | competitive / adjacent-solution research (ideation) | `sonnet` | `medium` | every session tool except Write, Edit, NotebookEdit |
 | `strategist` | generate the 3 strategic approaches (judgment) | `opus` | `high` | every session tool except Write, Edit, NotebookEdit |
 | `analyst` | multi-perspective review of approaches (judgment) | `opus` | `high` | every session tool except Write, Edit, NotebookEdit |
+| `run-analyst` | judge how a change was run, from its session digests (judgment) | `opus` | `high` | every session tool except Write, Edit, NotebookEdit |
 
 This table is the contract: the marketplace's `scripts/check-agents.py` checks every `agents/*.md` against it in CI — model and effort as here; «every session tool except Write, Edit, NotebookEdit» → no `tools:`, only that `disallowedTools`; any other entry → an explicit `tools:` with the tools named here and no `Agent`. Change an agent and its row together.
 
@@ -171,7 +172,7 @@ nesting off) — [sub-agents docs](https://code.claude.com/docs/en/sub-agents). 
   `Explore`) — to search or gather facts in parallel. Never an agent that can write (`test-author`,
   `implementer`, `refactor`, `doc-flow`, `pr-fixer`, `general-purpose`).
 - **The child brings facts, the verdict stays the parent's.** A judgment agent (reviewer,
-  review-verifier, critic, devils-advocate, bug-investigator, bug-reviewer, strategist, analyst) is
+  review-verifier, critic, devils-advocate, bug-investigator, bug-reviewer, strategist, analyst, run-analyst) is
   valuable because it is independent: it never hands its judgment to a child and opens every
   `file:line` it relies on itself. Dispatch only when the fan-out pays off (many repos, call sites or
   sources); one quick search is cheaper done yourself.

@@ -44,6 +44,7 @@ always-current description of how the product works.
 | Skill | `e2e` | Writes the end-to-end scenarios after review |
 | Skill | `sync` | Moves the living docs into `docs/system/` |
 | Skill | `ship-feature` | Runs `/simplify` over the change, re-runs the gate and the scanners, writes the changelog and opens the pull request |
+| Skill | `analyze-change` | Shows how a change was actually run, from Claude Code's own session transcripts: a script digests every session (skills, questions and answers, agents, who messaged whom, errors, commits, cost), one explorer per session collects findings, `run-analyst` names each problem's cause (plugin text / model / environment / input) and proposes plugin changes; read-only, report kept out of git |
 | Skill | `check-pr` | Reads every check of a pull request and fixes it until green |
 | Skill | `close-change` | After the merge, moves deferred items to `backlog/` |
 | Skill | `changelog` | Adds what reached each code repo since the last release to its `CHANGELOG.md` `[Unreleased]`: one plain-words line per task, with its ticket, backlog and merge request numbers (Keep a Changelog 2.0.0) |
@@ -62,6 +63,7 @@ always-current description of how the product works.
 | Agent | `implementer` | Makes a failing test pass, the GREEN step |
 | Agent | `pr-fixer` | Runs the check-and-fix loop for one pull request |
 | Agent | `refactor` | Tidies code while the tests stay green, the REFACTOR step |
+| Agent | `run-analyst` | Judges how a change was run from its session digests and names each problem's cause, for `analyze-change` |
 | Agent | `researcher` | Finds how competitors and adjacent products solve a feature idea |
 | Agent | `review-verifier` | Tries to refute each review finding |
 | Agent | `reviewer` | Checks a change against its acceptance criteria, then quality and conventions |
