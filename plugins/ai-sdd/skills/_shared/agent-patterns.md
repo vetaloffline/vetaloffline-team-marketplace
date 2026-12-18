@@ -62,8 +62,12 @@ ordinary subagent. Teams off → the step runs with subagents and says so in one
 
 How a team runs, in every step that uses one:
 
-1. The session is the lead. It adds each teammate with the `Agent` tool and a `name` (plus the
-   step's `subagent_type`); the teammate's prompt names the other teammates and what each one does.
+1. The session is the lead. **Before it adds anyone, it writes the step's work as the shared task
+   list** — one entry per piece of work, every dependency as a blocked-by link, loading the Task tools
+   first when they are deferred (`ToolSearch`, `select:TaskCreate,TaskList,TaskGet,TaskUpdate`); no
+   Task tools at all → a list in the step's own file, said once. Then it adds each teammate with the
+   `Agent` tool and a `name` (plus the step's `subagent_type`); the teammate's prompt names the other
+   teammates and what each one does.
 2. Teammates message each other by name for questions, evidence and agreements, and tell the lead in
    one line what they agreed. Anything that changes the step's result goes through the lead: a
    hand-off in a fixed order, a gate, a commit, a write to an artifact, a question for the user.
