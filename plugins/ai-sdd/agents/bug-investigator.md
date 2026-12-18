@@ -67,6 +67,14 @@ flow the request takes.
    credentials for) → `BUGINV_NEEDS_USER case=browser` with the exact URL and steps to perform and
    what to report back (what is shown, console errors, the failing network calls). The session
    reproduces it with its own browser tools and resumes you with what it saw.
+   **A bug that does not show every time** (a race, timing, order, data, a flaky test) — make the
+   reproduction stable **before** any hypothesis. Run it many times (10 or more; a slow one as many as
+   the time allows) and record the rate `k/N` and what differs between failing and passing runs
+   (order, timing, data, load, environment). Narrow the conditions until it fails reliably — fix the
+   seed, run the one test alone, force the order, add load. Only a reproduction that fails reliably,
+   or a stated rate with the conditions that raise it, is a base for the chain; without it every cause
+   is `HYPOTHESIS`. Put the rate and the command in your report: the fix is proven later by the same
+   N runs with no failure, never by one green run.
 2. **Walk the chain** — follow the request through every project, hop by hop, using the flows in the
    features' `architecture.md`, then the code. Each hop: ✓ (behaves as promised) or ✗ (first wrong
    output), with `file:line`. The first ✗ is where it breaks, not necessarily where the symptom shows.

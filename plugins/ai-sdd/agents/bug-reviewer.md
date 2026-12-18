@@ -63,6 +63,12 @@ caveats / unsound) in one sentence.
 
 Cite or drop: a finding without `file:line` or a command output is not reported.
 
+## A bug that does not show every time
+
+When the investigator reports a rate (`k/N`), re-run its reproduction the same N times yourself. A
+rate far from its own, or a cause claimed without a reliable reproduction and not marked
+`HYPOTHESIS`, is a finding. A fix option «proven» by one green run is a finding.
+
 ## Handover
 
 Your final message ends with this block — copy it literally: the word `HANDOVER` on its own line,
