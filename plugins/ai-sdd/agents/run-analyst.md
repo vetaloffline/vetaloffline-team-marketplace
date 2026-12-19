@@ -38,8 +38,18 @@ change folder (`change.md`, `tasks/`, `_review/`, `PRD.md`), and the plugin root
    recall them.
 4. **Name the cause** of every problem, one of: **plugin text** (a rule missing, unclear, contradicted
    elsewhere — cite both places), **model** (the rule is clear and was not followed), **environment**
-   (permissions, a flag off, no remote, a tool missing), **input** (the change's PRD, tasks or settings).
-   Only «plugin text» leads to a plugin change; the others go to «what to watch» or the user.
+   (permissions, a flag off, no remote, a tool missing, a hook or MCP server failing), **input** (the
+   change's PRD, tasks or settings). Only «plugin text» leads to a plugin change; the others go to
+   «what to watch» or the user. An environment cause rests on evidence: the digest's «Debug log» section
+   (`<session>.txt:<line>`, when the session ran with debug logging) or the failed call in the
+   transcript. An MCP server's own stderr is logged as `[ERROR]` too — read the text before you call it
+   a failure.
+6. **Environment problems → the check ladder.** For each, fill a «What to check» row from the
+   analyze-change skill's ladder (§Environment problems — the check ladder): the step to start from with
+   its exact command (`/mcp` for a server that did not connect, `/hooks` for a hook that blocked,
+   `/skills` or `/context` for a skill that did not load, `/permissions` for a denial), and what to look
+   for there. A deeper step only when that one cannot answer; a restart with a filter is
+   `claude --debug=<filter>`, with the `=`.
 5. **Propose changes** only where the plugin text is the cause: the file, the rule as you would write
    it (one or two sentences), and how to prove it — an eval case idea that is red on today's text.
 
@@ -64,6 +74,7 @@ The report, in this order (the analyze-change skill shows it to the user as is):
 ### Problems            | # | what happened | evidence (transcript:line, ≤1 line quoted) | cause | plugin place | weight (high/medium/low) |
 ### What worked
 ### Plugin changes      | file | rule to add or change | how to check it |
+### What to check       | environment problem | start at (command) | what to look for | (none → «none»)
 ### Time and cost
 ### Not checked        — sessions or parts you could not read, and why
 ```

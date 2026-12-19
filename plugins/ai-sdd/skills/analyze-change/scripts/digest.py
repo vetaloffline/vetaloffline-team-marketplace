@@ -5,11 +5,14 @@ Finds every session transcript under the projects folder (default ~/.claude/proj
 mentions the change id, and writes one short markdown digest per session plus an index:
 skills run, prompts the user typed, questions asked and answered, agents and teammates spawned,
 who messaged whom, tool errors, blocks (hooks, permissions), interrupts, git commits, time and cost.
+When the session ran with Claude Code's debug logging (`claude --debug`, `/debug`), its log
+(<debug dir>/<session>.txt; the dir is $CLAUDE_CODE_DEBUG_LOGS_DIR or ~/.claude/debug) adds the
+environment side: [ERROR] and [WARN] lines and hooks that finished with a non-zero status.
 Every item carries its evidence as <transcript>:<line> so a reader can open the exact spot.
 Strings that look like secrets are masked. The transcript format is Claude Code's own and is not
 documented: unknown entries are skipped, never fatal.
 
-Usage: digest.py --change <id> --out <dir> [--projects-dir <dir>] [--session <id> ...]
+Usage: digest.py --change <id> --out <dir> [--projects-dir <dir>] [--debug-dir <dir>] [--session <id> ...]
 Exit 0 with the index path on stdout; exit 1 when no session mentions the change.
 """
 import argparse
@@ -76,6 +79,34 @@ def blocks(entry):
         if isinstance(c, str):
             return [{"type": "text", "text": c}]
     return []
+
+
+DEBUG_LINE = re.compile(r"^(\S+) \[([A-Z]+)\] (.*)$")
+HOOK_FAILED = re.compile(r"Hooks: .*finished with status [1-9]")
+DEBUG_ROWS = 60
+
+
+def debug_problems(path):
+    """Errors, warnings and failed hooks of one debug log, grouped by their (masked) text."""
+    seen = {}
+    with open(path, encoding="utf-8", errors="replace") as f:
+        for no, raw in enumerate(f, 1):
+            m = DEBUG_LINE.match(raw.rstrip("\n"))
+            if not m:
+                continue
+            when, level, msg = m.groups()
+            if level in ("ERROR", "WARN", "WARNING"):
+                kind = level
+            elif HOOK_FAILED.search(msg):
+                kind = "HOOK"
+            else:
+                continue
+            key = short(msg, 240)
+            if key in seen:
+                seen[key][2] += 1
+            else:
+                seen[key] = [when, kind, 1, no]
+    return seen
 
 
 BLOCK_RE = re.compile(r"(?i)(permission[^.\n]{0,40}denied|denied by|requires confirmation|hook \w+:\w+ (?:blocked|requires)|was blocked)")
@@ -173,7 +204,7 @@ def duration(a, b):
     return f"{s // 60}m {s % 60}s"
 
 
-def session_digest(path, change, out):
+def session_digest(path, change, out, debug_dir):
     sid = os.path.basename(path)[:-6]
     lead = Actor("lead", path)
     lead.cost = None
@@ -224,6 +255,23 @@ def session_digest(path, change, out):
     L += ["", "## Blocks (hooks, permissions)", ""]
     bl = [(a.label,) + x for a in [lead] + subs for x in a.blocks]
     L += [f"- {who} · {when[11:19]} · {tool}: {text} ({ev})" for who, when, tool, text, ev in bl] or ["- none"]
+    L += ["", "## Debug log (Claude Code — the environment side)", ""]
+    dpath = os.path.join(debug_dir, sid + ".txt")
+    debug = None
+    if os.path.isfile(dpath):
+        debug = debug_problems(dpath)
+        L.append(f"- log: `{dpath}`")
+        if debug:
+            L += ["", "| first seen | level | message | times | evidence |", "|---|---|---|---|---|"]
+            for key, (when, kind, n, no) in list(debug.items())[:DEBUG_ROWS]:
+                L.append(f"| {when[11:19]} | {kind} | {key.replace('|', '/')} | ×{n} | {sid}.txt:{no} |")
+            if len(debug) > DEBUG_ROWS:
+                L.append(f"\n- … {len(debug) - DEBUG_ROWS} more distinct lines in the log")
+        else:
+            L.append("- no errors, warnings or failed hooks in it")
+    else:
+        L.append("- no debug log for this session (it ran without `--debug` or `/debug`, the log went to a "
+                 "`--debug-file` path, or it was removed)")
     L += ["", "## Subagent events", ""]
     for a in subs:
         interesting = [x for x in a.events if x[1] in ("message", "commit", "spawn", "ask", "skill")]
@@ -234,7 +282,7 @@ def session_digest(path, change, out):
     name = f"digest-{sid}.md"
     with open(os.path.join(out, name), "w", encoding="utf-8") as f:
         f.write("\n".join(L) + "\n")
-    return name, lead, subs
+    return name, lead, subs, debug
 
 
 def main():
@@ -242,6 +290,8 @@ def main():
     ap.add_argument("--change", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--projects-dir", default=os.path.expanduser("~/.claude/projects"))
+    ap.add_argument("--debug-dir", default=os.environ.get("CLAUDE_CODE_DEBUG_LOGS_DIR")
+                    or os.path.expanduser("~/.claude/debug"))
     ap.add_argument("--session", action="append", default=[])
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
@@ -261,16 +311,17 @@ def main():
         return 1
     rows = []
     for p in found:
-        name, lead, subs = session_digest(p, args.change, args.out)
+        name, lead, subs, debug = session_digest(p, args.change, args.out, args.debug_dir)
+        dlog = "—" if debug is None else (f"{sum(v[2] for v in debug.values())} ({len(debug)} distinct)" if debug else "0")
         cost = f"${lead.cost.get('totalCostUSD', 0):.2f}" if lead.cost else "?"
         ran = sorted({t.split()[0] for w, k, t, e in lead.events
                       if (k == "skill") or (k == "prompt" and t.startswith("/"))})
         aisdd = "yes" if any("ai-sdd:" in r for r in ran) else "no — only mentions the change"
         rows.append(f"| [{name}]({name}) | {lead.first} | {duration(lead.first, lead.last)} | {len(subs)} | "
-                    f"{', '.join(ran) or '—'} | {aisdd} | {cost} |")
+                    f"{', '.join(ran) or '—'} | {aisdd} | {dlog} | {cost} |")
     index = os.path.join(args.out, "index.md")
     with open(index, "w", encoding="utf-8") as f:
-        f.write(f"# Sessions of {args.change}\n\n| digest | started | duration | agents | skills and slash commands | ran an ai-sdd skill | cost |\n|---|---|---|---|---|---|---|\n")
+        f.write(f"# Sessions of {args.change}\n\n| digest | started | duration | agents | skills and slash commands | ran an ai-sdd skill | debug log: errors, warnings, failed hooks | cost |\n|---|---|---|---|---|---|---|---|\n")
         f.write("\n".join(rows) + "\n")
     print(index)
     return 0

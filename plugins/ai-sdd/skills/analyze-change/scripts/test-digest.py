@@ -79,7 +79,8 @@ with tempfile.TemporaryDirectory() as tmp:
 
     out = os.path.join(tmp, "out")
     r = subprocess.run([sys.executable, "-I", SCRIPT, "--change", CHANGE, "--out", out,
-                        "--projects-dir", os.path.join(tmp, "projects")], capture_output=True, text=True)
+                        "--projects-dir", os.path.join(tmp, "projects"),
+                        "--debug-dir", os.path.join(tmp, "no-debug")], capture_output=True, text=True)
     check("exit 0 when a session mentions the change", r.returncode == 0)
     index = open(os.path.join(out, "index.md")).read()
     check("index lists the session, not the unrelated one", sid in index and "22222222" not in index)
@@ -95,6 +96,34 @@ with tempfile.TemporaryDirectory() as tmp:
     check("service copy not counted twice", d.count("→ test-author-1:") == 1)
     check("teammate's direct message to a peer", "test-author-1 → implementer-1: 1" in d)
     check("teammate table row with model and team", "| test-author-1 | ai-sdd:test-author | sonnet | yes |" in d)
+
+    # the session's Claude Code debug log (~/.claude/debug/<session>.txt): errors, warnings, failed hooks
+    dbg = os.path.join(tmp, "debug")
+    os.makedirs(dbg)
+    with open(os.path.join(dbg, sid + ".txt"), "w") as f:
+        f.write("\n".join([
+            "2026-12-01T10:00:01.000Z [DEBUG] [MCP] early start-up round for 3 configured server(s)",
+            '2026-12-01T10:00:02.000Z [ERROR] MCP server "jira" Connection failed (ECONNREFUSED): Unable to connect',
+            "2026-12-01T10:00:03.000Z [DEBUG] Hooks: UserPromptSubmit [python3 ok.py] finished with status 0 (41ms)",
+            '2026-12-01T10:00:04.000Z [ERROR] MCP server "jira" Connection failed (ECONNREFUSED): Unable to connect',
+            "2026-12-01T10:00:05.000Z [DEBUG] Hooks: PreToolUse [check.sh --token=ghp_abcdefghijklmnopqrstuvwx] finished with status 2 (12ms)",
+            "2026-12-01T10:00:06.000Z [WARN] Skill ai-sdd:deliver frontmatter has an unknown key",
+        ]) + "\n")
+    out2 = os.path.join(tmp, "out2")
+    r3 = subprocess.run([sys.executable, "-I", SCRIPT, "--change", CHANGE, "--out", out2,
+                         "--projects-dir", os.path.join(tmp, "projects")], capture_output=True, text=True,
+                        env=dict(os.environ, CLAUDE_CODE_DEBUG_LOGS_DIR=dbg))
+    d2 = open(os.path.join(out2, f"digest-{sid}.md")).read()
+    dl = d2.split("## Debug log")[1] if "## Debug log" in d2 else ""
+    check("debug log found through CLAUDE_CODE_DEBUG_LOGS_DIR", r3.returncode == 0 and dl != "")
+    check("debug: repeated MCP error counted once with ×2 and its line", "jira" in dl and "×2" in dl and f"{sid}.txt:2" in dl)
+    check("debug: failed hook listed, a passing hook not", "status 2" in dl and "status 0" not in dl)
+    check("debug: warning listed", "unknown key" in dl)
+    check("debug: noise not listed", "early start-up" not in dl)
+    check("debug: secret in a hook command masked", "ghp_abcdef" not in dl)
+    check("index shows the debug log's problem count", "| 4 (3 distinct) |" in open(os.path.join(out2, "index.md")).read())
+    check("index says — without a debug log", "| — |" in index)
+    check("no debug log said plainly", "no debug log" in d)
 
     r2 = subprocess.run([sys.executable, "-I", SCRIPT, "--change", "2099-01-01-feature-none", "--out", out,
                          "--projects-dir", os.path.join(tmp, "projects")], capture_output=True, text=True)
