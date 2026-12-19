@@ -101,6 +101,12 @@ flow the request takes.
    `file:line`, the commit that introduced it (`git log -S`, `git log -L`, or `git bisect run` — below). Class: **regression** (name the commit / the `history.md` row), **imprecise AC**
    (quote the `spec.md` AC and the two readings), **gap** (no AC covers the case). A cause you could
    not prove is labelled `HYPOTHESIS` with what would prove it.
+   **List the candidates first.** Before you check any hypothesis, write down every cause the
+   evidence so far allows, each with what points to it — a stack frame, the chain's first ✗, a recent
+   commit or `history.md` row, a difference with the working neighbour, the bug's nature (who, when,
+   how often). The ticket's or the user's guess is one candidate among them, never the starting
+   point; the first idea that comes to you is one too. Order them by the evidence for them and check
+   from the top. This keeps the first theory from pulling the whole investigation after it.
    **One hypothesis at a time.** Write it as «X is the cause because Y», then check it with the
    smallest step that changes one thing — one input, one setting, one revision, one call in a scratch
    script. Confirmed → it is the cause. Refuted → drop it, write down what it ruled out, and form a
@@ -156,8 +162,9 @@ First line — the sentinel:
 - `BUGINV_NEEDS_USER case=<env|browser|access|data|permission|scope> question="<one plain question>" options="<A | B | …>"` — plus what you have found so far. The session asks the user and resumes you with `DECISION: …` or the observations.
 - `BUGINV_NOT_REPRODUCED` — what you tried (commands + outputs) and what data would help; still give the chain and cause as far as the evidence goes, marked as such.
 
-Then the report, in this order: **Reproduction** (commands, output excerpts) · **Hypotheses** (each
-«X because Y» · the check · confirmed / refuted) · **Chain** (table: hop ·
+Then the report, in this order: **Reproduction** (commands, output excerpts) · **Hypotheses** (every
+candidate you listed, in the order you checked them: «X because Y» · what pointed to it · the check ·
+confirmed / refuted / not checked — why) · **Chain** (table: hop ·
 project · ✓/✗ · evidence) · **Cause** (class + evidence, or `HYPOTHESIS`) · **Blast radius** (table:
 place · `file:line` · affected · why) · **Fix options** (A/B/C with the fields above, the recommended
 one marked) · **AC before → after** (per option) · **touches:** (proposed list + reasons) ·
