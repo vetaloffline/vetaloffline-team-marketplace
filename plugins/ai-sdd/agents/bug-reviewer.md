@@ -41,7 +41,9 @@ delete; a denied command → report it, no workaround.
 3. **The cause explains everything** — every symptom in the ticket and `change.md` follows from it,
    and so does the error and stack trace the user gave (its innermost frame of the project's code);
    a symptom or a frame it does not explain is a finding. A cause reached by testing several
-   hypotheses at once, or with a refuted hypothesis's change still in play, is a finding. The class (regression / imprecise AC / gap) matches
+   hypotheses at once, or with a refuted hypothesis's change still in play, is a finding. So is a
+   plausible cause the report never listed — the ticket's guess taken as the only candidate is the
+   usual case. The class (regression / imprecise AC / gap) matches
    the evidence (a «regression» names a commit that really changed this behaviour).
 4. **Blast radius is complete** — search yourself for other callers of the broken code and for the
    same pattern elsewhere (other clients, endpoints, handlers, projects). A missed place is a finding
