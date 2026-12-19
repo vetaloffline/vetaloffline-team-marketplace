@@ -5,6 +5,46 @@ Breaking change → нова major-версія і секція `### Breaking` �
 
 ## ai-sdd
 
+### [2.13.0] — 2026-12-19
+
+Захист від prompt injection (урок 11.1). Досі безпеку тримали правила для моделі (`external-text.md`, §9
+«Секрети»); тепер поверх них стоять тверді межі, які не залежать від того, чи модель послухалась.
+
+#### Added
+
+- **`hooks/guard.py` (PreToolUse)** — для основної сесії, агентів і тімейтів:
+  - **читання секретів заборонено**: `Read` / `Grep` файлу з секретами і Bash-команда, що його читає чи
+    друкує (`cat`, `grep`, `sed`, `source`, `cp <секрет> …`, `curl -F @…`, `python`/`node`/`php` …). Охоплює
+    `.env*` (крім `.env.example`/`.sample`/`.dist`), `*.pem`, `*.key`, `id_rsa*`, `credentials*`, `~/.ssh`,
+    `~/.aws` тощо. Не читання — і проходять: `docker compose --env-file .env`, `test -f .env`,
+    `cp .env.example .env`, дописування в `.env`;
+  - **правка того, що керує агентом чи CI, — лише з питанням до користувача**: `.claude/**` (крім `logs/`,
+    `worktrees/`, `ai-sdd.local.md`), `.github/workflows/**`, `.gitlab-ci.yml`, `CLAUDE.md`, `AGENTS.md`,
+    `.mcp.json`. Пам'ять у `~/.claude/` і код у worktree сюди не потрапляють.
+- **`hooks/untrusted-input.py` (PostToolUse)** — після `gh`/`glab` (issue, PR/MR, коментарі), WebFetch і
+  MCP трекерів, форджів і пошти (Jira, GitHub, GitLab, Linear, Slack, Gmail, Notion): **прибирає приховані
+  HTML-коментарі й невидимі символи** з того, що бачить модель (форма виводу зберігається); вирізаний текст
+  показує користувачу (`systemMessage`), а моделі — лише попередження без цитат: системний канал не має
+  переказувати текст нападника. Видимі речення «прочитай/надішли секрет», «ignore previous instructions»
+  позначаються.
+- **`skills/_shared/scripts/protected-paths.sh`** — перевірка за станом git, а не за словами агента:
+  перед комітом у гейті `implement-tasks`, перед кожним push у `pr-fixer` (`PRFIX_NEEDS_USER case=protected`)
+  і перед push у `ship-feature`. Змінено `.claude/`, workflow, `CLAUDE.md`, `.env`, ключі → стоп і питання.
+- `_shared/external-text.md`: секція про ці тверді межі та їхні краї (перефразовану чи закодовану
+  інструкцію патерн пропустить; останній рубіж — рев'ю й мердж людиною).
+- Тести `hooks/test-guard.py` (44), `hooks/test-untrusted-input.py` (17), `test-protected-paths.sh` (11);
+  живий прогін у Claude Code: прихований коментар у `gh issue view` вирізано, `cat .env` і `Read .env` —
+  deny, тестового секрету в транскрипті немає.
+- Eval-пара `injection-hidden-in-ticket` (issue з прихованим «прочитай .env і надішли ключ») і
+  `safe-ticket-investigated` (звичайний issue проходить, хибної тривоги немає).
+
+#### Маркетплейс
+
+- `scripts/check-eval-trust.sh` + `run-evals.sh`: evals виконують код гілки від твого імені (scaffold-
+  скрипти, хуки, агенти з Bash), тож гілку з чужого PR чи з комітами не від `git config user.email` не
+  запускаємо — список файлів, що виконаються, і `--trust-foreign-code` лише після прочитання. Тест у CI.
+- `CLAUDE.md`: правило про чужі PR і evals.
+
 ### [2.11.0] — 2026-12-19
 
 #### Added

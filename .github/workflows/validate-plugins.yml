@@ -43,6 +43,7 @@ jobs:
           bash scripts/test-check-evals.sh
           bash scripts/test-check-plugin-refs.sh
           bash scripts/test-check-version-bump.sh
+          bash scripts/test-check-eval-trust.sh
       - name: Список плагінів для matrix
         id: list
         run: echo "plugins=$(jq -c '[.plugins[] | select(.source | type == "string") | .source]' .claude-plugin/marketplace.json)" >> "$GITHUB_OUTPUT"
