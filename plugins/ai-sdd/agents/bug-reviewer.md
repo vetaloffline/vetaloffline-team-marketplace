@@ -38,8 +38,10 @@ delete; a denied command → report it, no workaround.
    that does not hold is a finding.
 2. **The first ✗ is first** — check at least the hop before it: does it really behave as promised?
    A wrong output earlier in the chain moves the cause.
-3. **The cause explains everything** — every symptom in the ticket and `change.md` follows from it;
-   a symptom it does not explain is a finding. The class (regression / imprecise AC / gap) matches
+3. **The cause explains everything** — every symptom in the ticket and `change.md` follows from it,
+   and so does the error and stack trace the user gave (its innermost frame of the project's code);
+   a symptom or a frame it does not explain is a finding. A cause reached by testing several
+   hypotheses at once, or with a refuted hypothesis's change still in play, is a finding. The class (regression / imprecise AC / gap) matches
    the evidence (a «regression» names a commit that really changed this behaviour).
 4. **Blast radius is complete** — search yourself for other callers of the broken code and for the
    same pattern elsewhere (other clients, endpoints, handlers, projects). A missed place is a finding
@@ -73,7 +75,8 @@ A script that reports a crash as `1` instead of `125` is a finding.
 
 When the investigator reports a rate (`k/N`), re-run its reproduction the same N times yourself. A
 rate far from its own, or a cause claimed without a reliable reproduction and not marked
-`HYPOTHESIS`, is a finding. A fix option «proven» by one green run is a finding.
+`HYPOTHESIS`, is a finding. A fix option «proven» by one green run is a finding. So is a fix option
+that adds a delay, a longer timeout or a retry for a race or an order problem.
 
 ## Handover
 

@@ -16,6 +16,14 @@ updated_at: "<YYYY-MM-DD>"
 
 <!-- Who saw what, where, when, how often, since when. Expected vs actual, in the user's words. -->
 
+**Evidence**
+
+| Kind | Content |
+|---|---|
+| Error / stack trace | <the error and stack trace as text, verbatim — or «not available — why»> |
+| Screenshots / recording | <paths or links, one line on what each shows — or «N/A — not visible» / «not available — why»> |
+| Nature | every time · sometimes — <k of N tries> · under conditions — <which user, data, browser, device, time, load> |
+
 ## 2. Reproduction
 
 <!-- The exact steps / commands that show the bug, and the environment. If not reproduced: what was

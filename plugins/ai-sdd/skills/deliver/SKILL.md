@@ -59,8 +59,8 @@ subagents). It runs only when you call it; the plain steps stay as they are.
   step 1 for them; `PASS` → step 4; `status: ready-for-mr` → step 6; `mr:` filled → step 6's checks.
   Print the step you start from and why.
 
-**1. Implement — the [`implement-tasks`](../implement-tasks/SKILL.md) protocol, unchanged.** Steps 1–9
-of that skill, as a team ([`../implement-tasks/references/team-exec.md`](../implement-tasks/references/team-exec.md)):
+**1. Implement — the [`implement-tasks`](../implement-tasks/SKILL.md) protocol, unchanged.** Steps 1–9b
+of that skill (9b: a bug's original reproduction run again once the fix is committed), as a team ([`../implement-tasks/references/team-exec.md`](../implement-tasks/references/team-exec.md)):
 `team_mode` counts as `true` for this run (the settings file is not edited), and a DAG too narrow for
 parallel lanes still runs as a team of one lane — the team is here for step 2, not only for speed.
 RED → GREEN → REFACTOR → GATE (with the task's DoD) → COMMIT, the lead checking each red, running the

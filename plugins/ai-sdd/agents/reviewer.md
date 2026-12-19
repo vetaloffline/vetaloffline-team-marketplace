@@ -24,7 +24,7 @@ You are **reviewer**, the read-only review specialist in an SDLC implementation.
 A task or feature scope (which `acs`, which files) and access to the repo + artifacts. Read the source of truth yourself — never trust a paraphrase:
 
 - The diff under review (`git diff`, `git show`, or the named files).
-- `docs/changes/<id>/PRD.md §5` — the acceptance criteria the change claims to satisfy (a bug: AC before→after; the reproduction test must now pass).
+- `docs/changes/<id>/PRD.md §5` — the acceptance criteria the change claims to satisfy (a bug: AC before→after; the reproduction test must now pass, and `_review/reproduction-<date>.md` shows the original reproduction run again with `GONE`).
 - `docs/changes/<id>/data-model.md`, the API contract, the Accepted ADRs listed in `sad.md` §9 (in `docs/system/…/adr/`), `docs/changes/<id>/sad.md` — the contracts and decisions the change must respect.
 - The touched features' `docs/system/…/spec.md` — existing AC the change does not replace must still hold; a regression there is a finding.
 - The diff of **every** repo the brief lists (one per project of the change).

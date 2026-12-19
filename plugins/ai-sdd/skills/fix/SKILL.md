@@ -64,6 +64,20 @@ phrasing → [`../_shared/ask-style.md`](../_shared/ask-style.md).
 
 Restate the symptom in one paragraph: who saw what, where, when, how often, since when. Ask only for what the ticket and `change.md` don't say (one batched `AskUserQuestion`): the exact steps, the environment, expected vs actual, a sample id / request / log line.
 
+**Evidence of the bug — ask for each piece the ticket lacks**, in the same batch:
+
+| Evidence | What to ask for |
+|---|---|
+| Error text | the whole error and stack trace — from the console, the server log or the failing response — pasted as text, not retold |
+| What the user saw | a screenshot or a recording of the screen (pasted into the chat) for anything visible |
+| Nature | every time · only sometimes (how often: «2 of 10 tries») · only under conditions (which user, data, browser, device, time, load) |
+
+The user cannot give a piece (no access to the logs, the customer gone) → write it into PRD §1 as
+`not available — <why>`; never invent a stack trace or guess the frequency. A non-UI bug needs no
+screenshot: say `N/A — not visible`. Before the error text goes into the PRD (it is committed), replace
+every secret in it — a token, password, key, cookie, connection string — with `<redacted>`, and
+personal data of real customers with a placeholder.
+
 **Pattern check — before step 2, every run.** Check three signs: (a) two or more plausible causes fit the symptom (from the ticket, `history.md`, an open backlog item, your own reading); (b) the request's chain crosses two or more projects; (c) there are several separate discrepancies to explain (e.g. three different totals). No sign → say nothing and go on. Any sign → add **one question to the same batch** (alone, if the batch is otherwise empty), per [`../_shared/ask-style.md`](../_shared/ask-style.md): «How should the investigation run?», naming the signs that fired and the hypotheses. Options: **Voting — one investigator per hypothesis** (in parallel, each also hunts evidence against its own hypothesis; less risk of proving the first idea that comes up; costs one opus investigation per hypothesis; with agent teams on, the investigators run as a team and send each other the evidence against each other's hypothesis — say which of the two it will be); **Fan-out — explorers first** (one cheap `ai-sdd:explorer` per project maps what it does with the data, then one investigator gets their reports; cheaper, mainly saves the investigator's context); **One investigator** (the normal flow). A «one investigator» answer stands for the whole run. Why and when → [`../_shared/agent-patterns.md`](../_shared/agent-patterns.md).
 
 ### 2. Investigate — dispatch `bug-investigator`
@@ -73,6 +87,7 @@ given the contents of `agents/bug-investigator.md` as its instructions). Its con
 prompt carries everything:
 
 - the change `<id>`, the symptom paragraph from step 1, the ticket text (steps, logs, screenshots described);
+- the evidence from step 1: the error and stack trace as text (verbatim), the paths of the screenshots or a description of each, and the bug's nature (every time / sometimes with the rate / the conditions);
 - the paths of every `touches:` feature's `spec.md`, `architecture.md`, `data-model.md`, `history.md`, and `docs/system/architecture.md`;
 - the absolute checkout of every project — its worktree when `change.md` has `worktrees:`, else the repo from `projects:` in `.claude/ai-sdd.local.md` (default `.`) — plus the directories rule of [`../_shared/agent-roster.md`](../_shared/agent-roster.md) §Directories;
 - the commands it may run locally: the stack start / test commands from `ai-sdd.local.md` (the e2e suites' `cmd_up`, `cmd_test_*`) or what the user named; the URL of a local UI; where test credentials live (seed / example config), never real ones;
@@ -150,6 +165,7 @@ Start from the investigator's draft for the chosen option. For every behaviour t
 
 ## Definition of Done
 
+- The user was asked for every piece of evidence the ticket lacked — the error and stack trace, a screenshot, the bug's nature; PRD §1 holds each one or says why it is not available.
 - The bug was reproduced, or the PRD says plainly it was not and on which evidence it proceeds.
 - The investigation came from `bug-investigator` and was checked by `bug-reviewer` (confirmed, or the disagreement shown to the user); the session did not investigate the code itself.
 - The chain lists every hop with ✓/✗; the cause names its class and cites evidence.
@@ -167,6 +183,8 @@ Start from the investigator's draft for the chosen option. For every behaviour t
 - **Skipping the reviewer** because the report «looks right».
 - **Patching where the symptom shows** instead of at the first ✗ in the chain.
 - **A cause without evidence** («probably a race») — reproduce, cite, or say it is a hypothesis.
+- **A retold error** — «it says something about id» instead of the pasted error and stack trace; the investigator starts from the text, not from a retelling.
+- **A delay as the fix** — a `sleep`, a longer timeout or a retry for a race; it hides the bug until the next slow day.
 - **Changing data or config in a shared environment** to investigate.
 - **AC with implementation detail** (status codes, SQL) — the after-state is business-observable.
 - **«No structure change» read as «straight to break-tasks»** — structure is one of four checks; a fix that adds or removes a call in a flow (even to an endpoint that already exists) still needs `complete-sequence-diagrams`, or `sync` has no flow to carry into `architecture.md`.

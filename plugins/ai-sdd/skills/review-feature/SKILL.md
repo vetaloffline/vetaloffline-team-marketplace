@@ -106,7 +106,8 @@ The input picks the mode; no flag is needed:
   replace must still hold — a regression there is a finding),
   `test-plan.md` (the AC→test map, if a separate file), `tasks/tasks.json` (which AC each
   task claimed), and — when the change touched UI — `_review/verify-ui.md` (the browser verdicts,
-  or the line saying the user skipped the browser check).
+  or the line saying the user skipped the browser check); for a bug, `_review/reproduction-<date>.md`
+  (the original reproduction run again after the fix).
 
 ## Protocol
 
@@ -168,7 +169,7 @@ The input picks the mode; no flag is needed:
    rules and patterns), **tests and edge cases**, and **UI** (reuse of the design system,
    `_review/verify-ui.md`, component tests). The review baseline
    (PRD.md §5, sad.md §6 and `target_surfaces`, data-model.md, the API contract, the ADR paths from
-   sad §9, the touched features' `spec.md`, test-plan.md, tasks.json, `_review/verify-ui.md`,
+   sad §9, the touched features' `spec.md`, test-plan.md, tasks.json, `_review/verify-ui.md`, `_review/reproduction-<date>.md` (a bug),
    `.claude/rules/security.md` and each repo's `cmd_secrets` / `cmd_audit` when security is ticked, each
    repo's **absolute checkout** and diff range — plus `Change folder:` and the work-only-there rule of
    [`../_shared/agent-roster.md`](../_shared/agent-roster.md) §Directories) goes into every prompt as **paths**, inlined explicitly; the probes go
