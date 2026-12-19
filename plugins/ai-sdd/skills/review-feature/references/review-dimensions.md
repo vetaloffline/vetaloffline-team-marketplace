@@ -50,7 +50,9 @@ Does the change do what the PRD says, end to end?
   hold — a regression is a stage-1 finding.
 - **Bug / foundation variants.** `type: bug`: no §4 link; trace each §5 AC «after» → the passing
   reproduction test (`T1`, passing for the reported reason) → task → code + test, and check the §6
-  regression guard; the §6-flow, data-model and API links apply only when the fix produced
+  regression guard; `_review/reproduction-<date>.md` must show PRD §2's reproduction run again after
+  the fix with the verdict `GONE` (or the user's own result, or their recorded reason) — missing, or
+  `STILL THERE`, is a stage-1 finding; the §6-flow, data-model and API links apply only when the fix produced
   `sad.md` / touched the schema / the contract. Foundation change (`touches: []`): the skeleton
   smoke test passes (build + boot + empty suite + migration tool) instead of a PRD trace.
 

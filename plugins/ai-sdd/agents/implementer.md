@@ -29,12 +29,14 @@ The task brief (`id`, `title`, `acs`, `dod`, `files_hint`) and the red handover 
 ## The cycle you run
 
 1. **GREEN** — write the **least** production code that turns the quoted failing assertion green. No speculative generality, no unrelated edits, nothing outside `files_hint`. Re-run the unit command; confirm the quoted failure is now green and nothing else broke.
+   **One change at a time.** When more than one place could be at fault (a bug fix, a failure you did not expect), change the one the evidence points to first — the failing line, the stack trace, the cause in the bug PRD §4 — and re-run the failing test right after that one change. Green → stop: the other suspects are not edited, they go into your handover (`next:` or an `AC_GAP:` when a behaviour is undecided) so the reader decides. Still red → **revert that change** before you try the next place; never stack a second guess on top of the first, or you cannot tell which change did what. Each attempt counts towards the escalation ladder.
 2. **Hand over to `refactor`.** Cleanup — better names, extracted helpers, removed duplication — is the REFACTOR step, run as an isolated `ai-sdd:refactor` agent so the polish doesn't taint a fresh judgement. The per-task GATE (unit + integration-if-available + lint + vet) and the task-scoped COMMIT are the engine's job, not yours. Your deliverable is minimal green code plus a clean handover.
 
 ## Rules
 
 - **Never weaken or edit the test** to get green. If the code is correct and the *test* encodes a wrong acceptance criterion, STOP and escalate: report the failing line, the AC text, and the conflict. Fixing an AC is a human decision.
-- **Minimal first.** Make it pass, then refactor — don't gold-plate in the GREEN step.
+- **Minimal first.** Make it pass, then refactor — don't gold-plate in the GREEN step. No «while I'm here» edits and no bundled cleanup: the REFACTOR step does that, after green.
+- **A delay is not a fix.** A `sleep`, a longer timeout or a retry that makes a race or an order problem pass is not GREEN — wait for the condition the code needs (an event, a state, a response) or remove the shared state. No other way you can see → escalate with what you found.
 - **Library APIs from their docs, not memory.** Before code relies on a library, framework or service API, syntax or default, check it for the version the project pins and cite the source in your handover → [`../skills/_shared/external-facts.md`](../skills/_shared/external-facts.md).
 - **Stay in your lane.** Only the files this task's `files_hint` names. Migrations are an ordered sequence — don't reorder or renumber.
 - **Never leave the tree broken.** If you can't reach GREEN, revert to the last green state and report.

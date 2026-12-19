@@ -33,6 +33,8 @@ A task with only a NON-red integration test and no unit coverage cannot be drive
 
 Write the **least** code that turns the quoted failing assertion green. No speculative generality, no unrelated edits, nothing outside the task's `files_hint`. Re-run the unit command; confirm the previously-quoted failure is now green and nothing else broke.
 
+**One change at a time.** Several places could be at fault (a bug fix, an unexpected failure) → change the one the evidence points to first, re-run the failing test, and stop at green; the other suspects are reported in the handover, not edited. A change that leaves it red is reverted before the next place is tried — changes are never stacked, and each attempt counts towards [`escalation.md`](./escalation.md). A `sleep`, a longer timeout or a retry that hides a race is not green.
+
 ## AC gaps — between RED/GREEN and GATE
 
 RED or GREEN may meet a case whose business outcome no AC decides (empty or boundary input, a duplicate, a missing related object, a failing dependency, two actors at once). The agent does not choose the outcome: it finishes its own AC and lists the case under `AC_GAP:` in its handover. Before GATE the engine asks the user one question per gap; «Add AC» writes the AC (PRD §5, the test plan, the task's `acs`, a docs commit) and the task runs RED → GREEN once more for that AC. Full rules → [`../../_shared/ac-gap.md`](../../_shared/ac-gap.md).

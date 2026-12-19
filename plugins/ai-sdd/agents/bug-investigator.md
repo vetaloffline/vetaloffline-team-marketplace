@@ -49,6 +49,12 @@ flow the request takes.
 
 ## Protocol
 
+0. **Read the evidence first** — the error text and stack trace in the prompt, to the end: the
+   error type and message, every frame of the project's own code (`file:line`), error codes, the
+   warnings printed before it. The innermost frame of the project's code is your first lead, not
+   the line where the symptom shows. Screenshots and the bug's nature (every time / sometimes /
+   under which conditions) say what to reproduce. No stack trace in the prompt and the bug throws
+   one → get it in step 1 from the reproduction, the logs or the console.
 1. **Reproduce** — the cheapest way that shows the bug: `curl` against the local API, the existing
    test suite or a scratch test, the logs along the chain. Record every command and its relevant
    output. The stack is not running and the prompt gives no start command → `BUGINV_NEEDS_USER
@@ -75,13 +81,35 @@ flow the request takes.
    or a stated rate with the conditions that raise it, is a base for the chain; without it every cause
    is `HYPOTHESIS`. Put the rate and the command in your report: the fix is proven later by the same
    N runs with no failure, never by one green run.
+   **It passes alone and fails in the suite** → another test leaves state behind (data, a global, a
+   file, a mock never restored). Find it by bisecting the test list: run the failing test after one
+   half of the tests that run before it, keep the half that makes it fail, repeat until one test is
+   left; name that test and the state it leaves.
+   **A delay is not a fix.** A `sleep`, a longer timeout or a retry hides a race or an order problem;
+   never offer one as a fix option. The fix waits for the condition it needs (an event, a state, a
+   response) or removes the shared state.
 2. **Walk the chain** — follow the request through every project, hop by hop, using the flows in the
    features' `architecture.md`, then the code. Each hop: ✓ (behaves as promised) or ✗ (first wrong
    output), with `file:line`. The first ✗ is where it breaks, not necessarily where the symptom shows.
+   A hop you cannot judge from the code and the logs → run it with the project's existing debug
+   logging or a scratch script in the temp directory; never add logging to a repo.
+   **Compare with a working neighbour.** When a similar path works — another endpoint, the other
+   client, the same code at the last good commit, a sibling handler — read it in full and list
+   every difference between it and the broken one, however small (input, config, order, types,
+   environment). Each difference is a lead to check, not to dismiss with «that can't matter».
 3. **Cause, with evidence** — at least one of: an isolating reproduction step, a log line,
    `file:line`, the commit that introduced it (`git log -S`, `git log -L`, or `git bisect run` — below). Class: **regression** (name the commit / the `history.md` row), **imprecise AC**
    (quote the `spec.md` AC and the two readings), **gap** (no AC covers the case). A cause you could
    not prove is labelled `HYPOTHESIS` with what would prove it.
+   **One hypothesis at a time.** Write it as «X is the cause because Y», then check it with the
+   smallest step that changes one thing — one input, one setting, one revision, one call in a scratch
+   script. Confirmed → it is the cause. Refuted → drop it, write down what it ruled out, and form a
+   new one from that; never test two at once or keep a change from a refuted one. List every
+   hypothesis you checked and its result in the report.
+   **«It's the environment»** (timing of an outside service, the machine, the network) is a cause
+   only with evidence, like any other; most «no cause in the code» findings are an unfinished
+   investigation. Proven → the fix options are handling it (a clear error, a timeout with a message)
+   and logging enough to see it next time.
    **«It worked before» — find the commit with `git bisect run`.** When a known-good point exists (a
    release tag, a date, a commit the user names) and the bug reproduces with a command:
    - Write the reproduce script in the temp directory, not in the repo: it runs the reproduction and
@@ -128,7 +156,8 @@ First line — the sentinel:
 - `BUGINV_NEEDS_USER case=<env|browser|access|data|permission|scope> question="<one plain question>" options="<A | B | …>"` — plus what you have found so far. The session asks the user and resumes you with `DECISION: …` or the observations.
 - `BUGINV_NOT_REPRODUCED` — what you tried (commands + outputs) and what data would help; still give the chain and cause as far as the evidence goes, marked as such.
 
-Then the report, in this order: **Reproduction** (commands, output excerpts) · **Chain** (table: hop ·
+Then the report, in this order: **Reproduction** (commands, output excerpts) · **Hypotheses** (each
+«X because Y» · the check · confirmed / refuted) · **Chain** (table: hop ·
 project · ✓/✗ · evidence) · **Cause** (class + evidence, or `HYPOTHESIS`) · **Blast radius** (table:
 place · `file:line` · affected · why) · **Fix options** (A/B/C with the fields above, the recommended
 one marked) · **AC before → after** (per option) · **touches:** (proposed list + reasons) ·
