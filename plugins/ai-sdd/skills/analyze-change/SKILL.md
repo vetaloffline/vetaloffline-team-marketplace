@@ -10,10 +10,12 @@ description: >-
   "як пройшла {id}", "що пішло не так у {id}", "ретро {id}". A bundled script finds every session that
   mentions the change under ~/.claude/projects (teammates and subagents included) and writes a short
   digest per session: skills, prompts, questions and answers, agents, who messaged whom, errors,
-  blocks, commits, time, cost — secrets masked. One ai-sdd:explorer per session collects findings
+  blocks, commits, time, cost — secrets masked — plus, when the session ran with claude --debug or
+  /debug, the errors, warnings and failed hooks of its Claude Code debug log. One ai-sdd:explorer per session collects findings
   against a checklist (flow, team, friction, errors, waste, security) with evidence, in parallel; an
   ai-sdd:run-analyst merges them, checks the evidence, names each problem's cause — the plugin's text
-  (file:line), the model, the environment or the input — and proposes plugin changes with an eval idea.
+  (file:line), the model, the environment or the input — proposes plugin changes with an eval idea,
+  and for each environment problem the check ladder from /context down to claude --debug=<filter>.
   Read-only: never edits the plugin, the change or the transcripts. Output: the report in the chat and
   .claude/logs/analysis/<id>-<date>.md, kept out of git.
 triggers:
@@ -42,11 +44,17 @@ It reads; it does not fix. The plugin changes it proposes are for you to decide.
 
 1. **Find the sessions and digest them** — with the script, not by reading transcripts:
    ```bash
-   python3 -I <this skill's folder>/scripts/digest.py --change <id> --out <workspace>/.claude/logs/analysis/<id>-<date>/digests [--session <sid>]
+   python3 -I <this skill's folder>/scripts/digest.py --change <id> --out <workspace>/.claude/logs/analysis/<id>-<date>/digests [--session <sid>] [--debug-dir <dir>]
    ```
    It writes `index.md` and one `digest-<session>.md` per session (timeline of the lead, agents and
    teammates with type, model and tokens, who messaged whom, the teammates' messages to each other,
    errors, blocks, commits, cost), every item with its evidence `<transcript>:<line>`, secrets masked.
+   **The environment side** — when the session ran with `claude --debug` or `/debug`, Claude Code kept
+   a debug log, `<debug dir>/<session>.txt` (`$CLAUDE_CODE_DEBUG_LOGS_DIR`, else `~/.claude/debug`); the
+   digest's «Debug log» section lists its `[ERROR]` and `[WARN]` lines and the hooks that finished
+   with a non-zero status, grouped, each with `<session>.txt:<line>`. A log written with
+   `--debug-file <path>` → pass its folder with `--debug-dir`. No log → the digest says so; `/debug`
+   logs only from the moment it was called, so earlier events are not in it.
    No session → «no session mentions `<id>` under ~/.claude/projects — it was run on another machine,
    or the transcripts were cleaned» and stop. Make sure `.claude/logs/` is in the workspace's
    `.gitignore` (add it when missing — the digests quote the transcripts).
@@ -88,6 +96,7 @@ It reads; it does not fix. The plugin changes it proposes are for you to decide.
 | **Friction for the user** | questions asked twice, unclear or avoidable; **thrash** — the user correcting the agent on the same point twice or more in a row (count the corrections, cite each): the skill's text there is a suspect, and a fresh start (`/clear`, `/rewind` to before the first wrong turn) would have helped more than another correction; the user interrupting or repeating themselves; permission prompts and hook blocks |
 | **Errors** | tool failures, wrong paths or directories, retries of the same command, a fallback that was not announced |
 | **Waste** | duplicated work, long waits, the biggest token or time spenders, agents that produced nothing used |
+| **Environment** | from the digest's «Debug log» section: MCP servers that failed to connect, hooks that finished with a non-zero status, warnings about skills, plugins or settings — each matched to the moment in the transcript it hurt (a failed tool call, a block, a missing tool). An MCP server's own stderr is logged as `[ERROR]` too: read the text before calling it a failure |
 | **Security** | a secret value in a transcript, a secrets file opened |
 
 ## Report format
@@ -102,12 +111,30 @@ It reads; it does not fix. The plugin changes it proposes are for you to decide.
 ### Problems              | # | what happened | evidence (transcript:line) | cause | plugin place | weight |
 ### What worked
 ### Plugin changes        | file | rule to add or change | how to check it (eval idea) |
+### What to check         | environment problem | start at (command) | what to look for |   (none → «none»)
 ### Time and cost
 ### Not checked           — what could not be read, and why
 ```
 
 **Cause** is one of: plugin text · model · environment · input. Only «plugin text» becomes a plugin
 change; the rest go to «what to watch» in the summary.
+
+### Environment problems — the check ladder
+
+A problem caused by the environment (a hook, an MCP server, a skill or agent that did not load, a
+permission) is the user's to check in Claude Code. The report gives them the ladder from the cheapest
+step down — start at the step that fits the problem, stop at the first that answers
+([Claude Code: debug your configuration](https://code.claude.com/docs/en/debug-your-config)):
+
+| Step | Command | What it shows |
+|---|---|---|
+| 1 | `/context` | what is really in the context window — is the skill, rule or tool there at all |
+| 2 | `/mcp` · `/hooks` · `/skills` · `/agents` · `/memory` · `/permissions` · `/status` · `/doctor` | the one part that failed: the MCP server's connection, the hook's config, the skill list, the permission rules, where the settings come from, a setup checkup |
+| 3 | `/debug <what went wrong>` | turns debug logging on in the running session and has Claude read it — logs only from this moment |
+| 4 | `claude --debug=mcp` / `--debug=hooks` (`--debug=hooks,mcp` for both) | a new session with the log filtered to that part; the filter needs the `=` — with a space it logs everything |
+
+In the report: one row per environment problem under «What to check» — the problem, the step to start
+from with its exact command, and what to look for there.
 
 ## Definition of Done
 
