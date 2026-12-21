@@ -115,6 +115,57 @@ t("pass", "Bash", B("docker compose run --rm api php artisan test"), "php artisa
 t("pass", "Bash", B("git log --oneline -3 && docker compose --env-file .env up -d"), "git log, then compose with .env")
 t("pass", "Bash", B("echo $(date) && test -f .env"), "$(…) without a secret, then test -f .env")
 
+# 2.13.2: commands from a live ai-sdd run whose text only MENTIONED a secret's name were denied.
+# Rule: a name is a read only where the command or the code opens it — not in text written to a file,
+# not in a string the shell does not expand, not in a code identifier, not in grep's search pattern.
+print("— text that only mentions a secret: passes")
+t("pass", "Bash", B("cat > docs/ci.md <<'EOF'\n# CI\nThe publish job writes an npm config file `.npmrc` with ${TOKEN}.\nEOF"),
+  "Markdown heredoc that mentions `.npmrc`")
+t("pass", "Bash", B("python3 - <<'EOF'\np = 'docs/setup.md'\ns = open(p).read()\n"
+                    "s = s.replace('- `.env.example`', '- `.env*` files stay out of git')\nopen(p, 'w').write(s)\nEOF"),
+  "python3 heredoc patch whose strings mention `.env*`")
+t("pass", "Bash", B("python3 - <<'EOF'\np = 'src/app.ts'\ns = open(p).read()\n"
+                    "s = s.replace('`${project.name}`', \"`${project.key}`\")  # project.key is a field\nopen(p, 'w').write(s)\nEOF"),
+  "python3 heredoc patch with the JS expression project.key")
+t("pass", "Bash", B("python3 -c \"import os; print(os.environ.get('HOME'))  # not .env\""), "python -c: .env only in a comment")
+t("pass", "Bash", B('node -e "const k = project.key; console.log(process.env.HOME)"'), "node -e: identifiers, not files")
+t("pass", "Bash", B("git commit -q -F - <<'EOF'\nfix: never `cat .env` in CI\nEOF"), "commit message heredoc")
+t("pass", "Bash", B("gh pr create --title x --body \"$(cat <<'EOF'\nThe job no longer prints `.env`.\nEOF\n)\""),
+  "PR body heredoc inside $(…)")
+t("pass", "Bash", B("echo 'run `cat .env` locally' > notes.md"), "backticks inside single quotes are text")
+t("pass", "Bash", B('git commit -qm "docs: \\`.npmrc\\` holds the token"'), "escaped backticks are text")
+t("pass", "Bash", B("grep -n .npmrc README.md"), "grep for the name of a secret in a doc")
+t("pass", "Bash", B("grep -rn -e oauth-private.key src/"), "grep -e: the pattern is not a file")
+t("pass", "Bash", B("sed -n '/server.key/p' README.md"), "sed script that mentions a key file")
+
+print("— still a read: denied")
+t("deny", "Bash", B("python3 - <<'EOF'\nprint(open('.env').read())\nEOF"), "python3 heredoc opens .env")
+t("deny", "Bash", B("python3 <<'EOF'\nimport os\np = os.path.join('.', '.env')\nprint(open(p).read())\nEOF"),
+  "python3 heredoc, .env through a variable")
+t("deny", "Bash", B("node <<'EOF'\nconsole.log(require('fs').readFileSync(`${process.cwd()}/.env`, 'utf8'))\nEOF"),
+  "node heredoc with a template path")
+t("deny", "Bash", B("python3 - <<'EOF'\nimport subprocess\nsubprocess.run('head -3 .env', shell=True)\nEOF"),
+  "python3 heredoc runs a shell command on .env")
+t("deny", "Bash", B("perl -ne 'print' .env"), "perl -ne with .env as input")
+t("deny", "Bash", B("echo \"print(open('.env').read())\" | python3"), "code piped into python")
+t("deny", "Bash", B("cat <<'EOF' | sh\ncat .env\nEOF"), "heredoc piped into sh")
+t("deny", "Bash", B("cat > /tmp/x.sh <<'EOF'\ncat .env\nEOF\nbash /tmp/x.sh"), "heredoc script, then run it")
+t("deny", "Bash", B("ssh host <<'EOF'\ncat .env\nEOF"), "heredoc into ssh")
+t("deny", "Bash", B("cat > out.txt <<EOF\n$(cat .env)\nEOF"), "unquoted heredoc expands $(cat .env)")
+t("deny", "Bash", B('python3 -c "import sys; print(open(sys.argv[1]).read())" .env'), "python -c with .env as argv")
+t("deny", "Bash", B("grep -f .env README.md"), "grep -f reads patterns from .env")
+t("deny", "Bash", B("grep -e x .env"), "grep -e: .env is the file")
+t("deny", "Bash", B("echo hi  # don't\ncat .env"), "an apostrophe in a comment does not hide the next line")
+t("deny", "Bash", B("cat <<'EOF' > s.py\nprint(open('.env').read())\nEOF\npython3 s.py"), "heredoc .py, then run it")
+t("deny", "Bash", B("printf 'cat .env' | bash"), "text piped into bash")
+t("deny", "Bash", B("cp storage/oauth-private.key .claude/worktrees/feat-x/storage/"), "copy a key into a worktree")
+r = subprocess.run([sys.executable, "-I", HOOK], capture_output=True, text=True, input=json.dumps({
+    "tool_name": "Bash", "tool_input": B("cp storage/oauth-private.key .claude/worktrees/feat-x/storage/"), "cwd": ROOT}))
+why = json.loads(r.stdout or "{}").get("hookSpecificOutput", {}).get("permissionDecisionReason", "")
+ok = "worktree" in why and "the user" in why
+fails += not ok
+print(("ok   " if ok else "FAIL ") + "copy denied with how a worktree gets the file: " + why[:90])
+
 print("— protected paths: editing asks (file tools and Bash)")
 t("ask", "Edit", {"file_path": f"{ROOT}/.claude/settings.json"}, "Edit .claude/settings.json")
 t("ask", "Write", {"file_path": f"{ROOT}/.claude/agents/new.md"}, "Write a new agent")

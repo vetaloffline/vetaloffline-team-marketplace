@@ -108,6 +108,14 @@ Then per repo:
       file is never copied), keeping its relative path; a file already in the worktree is kept. This
       is what `claude --worktree` does itself; here it runs for every repo, the docs repo included
       (usually `.claude/ai-sdd.local.md`).
+      **A listed file that is a secret** (`.env*` but `.env.example`, `*.key`, `*.pem`, `*.p12`,
+      credentials, `.npmrc` — the names `hooks/guard.py` guards) is **not copied by you**: the hook
+      denies any `cp`/`mv`/`rsync` of a secret, wherever it goes, because a copy is a read it cannot
+      follow. Copy the rest, then, for the secrets of all repos at once, one `AskUserQuestion` that
+      lists the exact commands (`cp <abs main checkout>/<path> <abs worktree>/<path>`, one per file):
+      «I copied them» (the user runs them, e.g. with `!` in the prompt) / «the repo's setup copies
+      them» (its `scripts/worktree.sh setup` or `worktree_setup` does it — it runs next) / «not
+      needed». Never read, print or move such a file another way to get around the hook.
    2. **Run the project's setup** — `cd <checkout> && <setup command>` — after the copy, because it
       usually needs those files (`.env`) to install dependencies or prepare a per-worktree database.
       The setup command is, first match wins: `projects.<project>.worktree_setup` when the key is
