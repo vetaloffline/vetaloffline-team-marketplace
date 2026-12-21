@@ -2,7 +2,7 @@
 """PostToolUse check of text written by others, before the model acts on it.
 
 Fires after a tool that brings in outside text: `gh`/`glab` reading issues, pull/merge requests and
-their comments, WebFetch, and MCP tools of trackers, forges and inboxes (Jira, Confluence, GitHub,
+their comments, `curl`/`wget` to a tracker's or forge's API, WebFetch, and MCP tools of trackers, forges and inboxes (Jira, Confluence, GitHub,
 GitLab, Linear, Slack, Gmail, Notion). In that text it:
 
 - removes what a person reading the page does not see but the model does — HTML comments (`<!-- … -->`,
@@ -24,6 +24,9 @@ BASH_SOURCE = re.compile(
     r"\b(?:gh|glab)\s+(?:issue|pr|mr)\b"
     r"|\b(?:gh|glab)\s+api\b[^\n|;&]*(?:issues|pulls|comments|merge_requests|notes|discussions)"
     r"|\bjira\s+(?:issue|view)\b"
+    r"|\b(?:curl|wget|http|https|xh)\b[^\n|;&]*(?:api\.github\.com|github\.com/[^/\s]+/[^/\s]+/(?:issues|pull)"
+    r"|gitlab\.[^/\s]+/(?:api/|[^\s]*/-/(?:issues|merge_requests))|/api/v4/projects|atlassian\.net|/rest/api/"
+    r"|api\.linear\.app|slack\.com/api)"
 )
 MCP_SOURCE = re.compile(r"(?i)jira|atlassian|confluence|github|gitlab|linear|slack|gmail|notion|issue|ticket")
 
