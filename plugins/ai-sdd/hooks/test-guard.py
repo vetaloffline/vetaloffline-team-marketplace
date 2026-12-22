@@ -196,6 +196,23 @@ t("pass", "Bash", B("npm test 2>&1 | tee test.log"), "tee into an ordinary file"
 t("pass", "Bash", B("sed -i '' 's/a/b/' src/app.ts"), "sed -i ordinary code")
 t("pass", "Bash", B("cat CLAUDE.md"), "reading CLAUDE.md")
 
+# Multi-repo workspace: CLAUDE_PROJECT_DIR is the docs repo, the code repo sits in api/ and its worktree
+# in api/.claude/worktrees/<name>/. The worktree prefix is cut wherever it stands; what is left is judged.
+WT = f"{ROOT}/api/.claude/worktrees/feat-x"
+print("— a worktree of a nested repo: code passes, protected paths still ask")
+t("pass", "Edit", {"file_path": f"{WT}/tests/Foo.php"}, "Edit code in a nested repo's worktree")
+t("pass", "Write", {"file_path": f"{WT}/tests/Foo.php"}, "Write code in a nested repo's worktree")
+t("pass", "Bash", B("printf x > api/.claude/worktrees/feat-x/tests/Foo.php"), "Bash write into a nested repo's worktree")
+t("pass", "Bash", B("sed -i '' 's/a/b/' tests/Foo.php"), "sed -i inside a nested repo's worktree", cwd=WT)
+t("ask", "Edit", {"file_path": f"{WT}/.claude/settings.json"}, "a nested worktree's .claude/settings.json")
+t("ask", "Edit", {"file_path": f"{WT}/.gitlab-ci.yml"}, "a nested worktree's .gitlab-ci.yml")
+t("ask", "Edit", {"file_path": f"{WT}/CLAUDE.md"}, "a nested worktree's CLAUDE.md")
+t("ask", "Edit", {"file_path": f"{ROOT}/api/.claude/settings.json"}, "a nested repo's .claude/settings.json")
+t("ask", "Edit", {"file_path": f"{ROOT}/api/.gitlab-ci.yml"}, "a nested repo's .gitlab-ci.yml")
+t("ask", "Bash", B("echo x > .claude/settings.json"), "Bash write to .claude/ inside a nested worktree", cwd=WT)
+t("ask", "Bash", B("printf x > api/.claude/worktrees/feat-x/.gitlab-ci.yml"), "Bash write to a nested worktree's .gitlab-ci.yml")
+t("ask", "Edit", {"file_path": f"{ROOT}/api/.worktrees/feat-x/.github/workflows/ci.yml"}, "a nested .worktrees/ workflow")
+
 # Robustness
 r = subprocess.run([sys.executable, "-I", HOOK], input="not json", capture_output=True, text=True)
 ok = r.returncode == 0 and not r.stdout.strip()

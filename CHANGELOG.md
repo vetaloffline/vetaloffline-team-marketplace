@@ -5,6 +5,22 @@ Breaking change → нова major-версія і секція `### Breaking` �
 
 ## ai-sdd
 
+### [2.13.3] — 2026-12-22
+
+Multi-repo workspace: `CLAUDE_PROJECT_DIR` — корінь docs-репо, code-репо лежить у підтеці (`api/`), і його
+worktree — `api/.claude/worktrees/<name>/`. Хук `guard.py` питав дозволу на кожну правку будь-якого файлу в
+такому worktree (код, тести), бо бачив у шляху `.claude/` — сесії постійно зупинялися.
+
+#### Fixed
+
+- `hooks/guard.py` — префікс worktree (`.claude/worktrees/<name>/`, `.worktrees/<name>/`) зрізається в
+  будь-якому місці шляху, не лише на початку: `api/.claude/worktrees/x/tests/A.php` судиться як
+  `api/tests/A.php`. Захист не послаблено: те, що лишилося після зрізу, і далі перевіряється як захищений
+  шлях — `api/.claude/worktrees/x/.claude/settings.json`, `…/x/.gitlab-ci.yml`, `…/x/CLAUDE.md`,
+  `api/.claude/settings.json`, `api/.gitlab-ci.yml` питають, як і раніше. Кейси — у `hooks/test-guard.py`.
+  `skills/_shared/scripts/protected-paths.sh` цього бага не має: git у ньому запускається в самому
+  worktree, шляхи відносні до його кореня.
+
 ### [2.13.2] — 2026-12-21
 
 Живий прогін ai-sdd в іншому проєкті: хук `guard.py` заблокував три команди, які секрету не читали, а лише

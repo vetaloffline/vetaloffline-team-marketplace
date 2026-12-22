@@ -23,7 +23,9 @@
 2. Files that steer the agent or the CI are not changed silently. Edit / Write / NotebookEdit, and a
    Bash write (`>`, `>>`, `tee`, `sed -i`, `cp`/`mv`/`ln`/`install` into, `rm`, `truncate`) of
    .claude/** (but .claude/logs/, .claude/worktrees/, .claude/ai-sdd.local.md), .github/workflows/**,
-   .gitlab-ci.yml, CLAUDE.md, AGENTS.md or .mcp.json inside the project asks the user first.
+   .gitlab-ci.yml, CLAUDE.md, AGENTS.md or .mcp.json inside the project asks the user first. A path
+   inside a worktree (.claude/worktrees/<name>/ or .worktrees/<name>/, also of a nested repo:
+   api/.claude/worktrees/<name>/) is judged as the same path in the repo itself.
 
 Still a pattern check: a name built at run time (`cat $(ls -a | grep en)`, `'x .env'[2:]`), a program
 that opens the file itself without naming it in the command line, a file written with the Write tool
@@ -100,7 +102,7 @@ EXCLUDE_OPT = re.compile(r"^(?:--exclude(?:-dir)?|--glob|-g|--iglob|--ignore-fil
 
 PROTECTED = re.compile(r"(?:^|/)(?:\.claude/|\.github/workflows/)|(?:^|/)(?:\.gitlab-ci\.yml|CLAUDE\.md|AGENTS\.md|\.mcp\.json)$", I)
 NOT_PROTECTED = re.compile(r"^\.claude/(?:logs/|ai-sdd\.local\.md$)", I)
-WORKTREE = re.compile(r"^(?:\.claude/worktrees|\.worktrees)/[^/]+/", I)
+WORKTREE = re.compile(r"(^|/)(?:\.claude/worktrees|\.worktrees)/[^/]+/", I)
 SKIP_DIRS = {".git", "node_modules", "vendor", ".venv", "venv", "__pycache__", "dist", "build", ".next", "worktrees", ".worktrees"}
 
 
@@ -711,8 +713,11 @@ def project_rel(path, cwd):
     rel = os.path.relpath(os.path.normpath(full), os.path.normpath(root))
     if rel.startswith(".."):
         return None
-    while WORKTREE.match(rel):      # a worktree is a copy of a repo: judge the path inside it
-        rel = WORKTREE.sub("", rel, count=1)
+    # A worktree is a copy of a repo: judge the path inside it. It can sit in a nested repo
+    # (api/.claude/worktrees/x/tests/A.php → api/tests/A.php), so the prefix is cut wherever it stands;
+    # what is left is still checked against PROTECTED.
+    while WORKTREE.search(rel):
+        rel = WORKTREE.sub(r"\1", rel, count=1)
     return rel
 
 
